@@ -13,5 +13,5 @@ export function onboardingText(ids) {
   return ids.map(id=>{
     const item=onboarding[id];
     return `${item.name}\n${item.console?item.console+'\n':''}${item.steps.map((step,i)=>`${i+1}. ${step}`).join('\n')}\n私密交接：${item.credentials.join('、')}。\n组件说明：node_modules/${item.guide}\n原 dot 订阅：${id}.message.created，conversation=owner。\n附件：使用 get_${id}_attachment 读取支持的附件；回发原附件使用 reply_${id}_attachment，每条原消息只选择一个最终回复。`;
-  }).join('\n\n')+'\n\nToken、Secret 和身份值只保存到私有配置。完成配置后运行 doctor，再检查 status 的运行 SHA 和工具目录匹配结果；在原 dot 刷新原插件，建立有效订阅后从本人私聊验收。群规则可在本机管理页配置；启用群时协调原来的唯一 configured 订阅。\n';
+  }).join('\n\n')+'\n\n快速初始化可用 `dotbridge setup` 生成私有目录、密钥和环境文件；Token、Secret 和身份值只保存到私有配置。完成配置后运行 `doctor`，若提示需批准回调域名可用 `dotbridge allow-callback --config <清单> --host <域名>` 写入；再检查 `status` 的运行 SHA 和工具目录匹配结果，在原 dot 刷新原插件，建立有效订阅后从本人私聊验收。群规则可在本机管理页配置；启用群时协调原来的唯一 configured 订阅。\n';
 }

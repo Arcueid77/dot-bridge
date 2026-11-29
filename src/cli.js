@@ -11,11 +11,13 @@ import {onboardingText} from './onboarding.js';
 import {writeUnits,serviceAction} from './systemd.js';
 import {OperatorError,refuse} from './errors.js';
 import {startManagement} from './management.js';
+import {bootstrapConfig,promptSetupOptions} from './setup.js';
+import {allowCallbackHost} from './callback-hosts.js';
 
-const help=`DotBridge — 将聊天软件接回同一个 dot\n\n使用方式：dotbridge <命令> [选项]\n  channels                         查看当前提供的 IM\n  guide --channels telegram        查看平台接入步骤（省略渠道则显示全部）\n  init --config <文件>              创建不含凭据的配置清单\n    --channels lark,qq              选择启用的渠道\n    --env-dir <绝对目录>            已有私有环境文件所在目录\n    --data-dir <绝对目录>           持久数据目录\n    --mode readiness|live          默认 readiness\n  doctor --config <文件>            离线检查组件和私有配置\n  status --config <文件>            查看本地连接、网关和订阅状态\n  run --config <文件>               前台运行选中的组件\n    --confirm-live                 正式收发时必须明确提供\n  service render --config <文件> --output <新目录>\n  service start|stop|restart|status --config <文件>\n\nrun 通过 Ctrl+C 优雅停止。Linux 常驻运行使用生成的 systemd 服务。\n`;
+const help=`DotBridge — 将聊天软件接回同一个 dot\n\n使用方式：dotbridge <命令> [选项]\n  channels                         查看当前提供的 IM\n  guide --channels telegram        查看平台接入步骤（省略渠道则显示全部）\n  setup                            一键创建私有目录、独立密钥、环境文件与清单\n    --channels telegram            选择启用的渠道（逗号分隔）\n    --config <文件>                配置清单路径（默认在数据目录下的 bridge.json）\n    --env-dir <绝对目录>           私有环境文件目录\n    --data-dir <绝对目录>          持久数据目录（默认 ~/.dot-bridge）\n    --mode live|readiness          默认 live\n    --callback-hosts <域名>        可选，预设原 dot 回调域名（逗号分隔）\n    --non-interactive              跳过交互问答，直接按选项生成\n  allow-callback                   向已选渠道写入精确的回调域名并保留原有配置\n    --config <文件> --host <域名>  可选 --channels 限定部分渠道\n  init --config <文件>              仅创建不含凭据或密钥的路径清单\n    --channels lark,qq              选择启用的渠道\n    --env-dir <绝对目录>            已有私有环境文件所在目录\n    --data-dir <绝对目录>           持久数据目录\n    --mode readiness|live          默认 readiness\n  doctor --config <文件>            离线检查组件和私有配置\n  status --config <文件>            查看本地连接、网关和订阅状态\n  run --config <文件>               前台运行选中的组件\n    --confirm-live                 正式收发时必须明确提供\n  service render --config <文件> --output <新目录>\n  service start|stop|restart|status --config <文件>\n\nrun 通过 Ctrl+C 优雅停止。Linux 常驻运行使用生成的 systemd 服务。\n`;
 const write=value=>process.stdout.write(JSON.stringify(value,null,2)+'\n');
 const managementHelp='\n本机可视化管理：\n  ui --config <文件>               查看八渠道状态、接入与配置\n    --port 5399                    仅监听 127.0.0.1，0 为自动选端口\n    --releases-dir <本地目录>      核对已有发行版并生成升级操作单\n  ui --demo                       查看不连接账号的演示界面\n';
-const options=args=>parseArgs({args,strict:true,options:{config:{type:'string'},channels:{type:'string'},'env-dir':{type:'string'},'data-dir':{type:'string'},mode:{type:'string'},output:{type:'string'},'confirm-live':{type:'boolean'},port:{type:'string'},demo:{type:'boolean'},'releases-dir':{type:'string'}}}).values;
+const options=args=>parseArgs({args,strict:true,options:{config:{type:'string'},channels:{type:'string'},'env-dir':{type:'string'},'data-dir':{type:'string'},mode:{type:'string'},output:{type:'string'},'confirm-live':{type:'boolean'},port:{type:'string'},demo:{type:'boolean'},'releases-dir':{type:'string'},host:{type:'string'},'callback-hosts':{type:'string'},'lark-app-id':{type:'string'},'qq-app-id':{type:'string'},'non-interactive':{type:'boolean'}}}).values;
 function init(value) {
   const file=path.resolve(value.config??'bridge.json');
   const selected=(value.channels??'lark,qq').split(',');
@@ -56,6 +58,29 @@ export async function main(args=process.argv.slice(2)) {
       const stop=()=>{void ui.close();};process.once('SIGINT',stop);process.once('SIGTERM',stop);
       try{await ui.closed;}finally{process.off('SIGINT',stop);process.off('SIGTERM',stop);}
       return;
+    }
+    if(command==='setup'){
+      const setupAllowed=['config','channels','env-dir','data-dir','mode','callback-hosts','lark-app-id','qq-app-id','non-interactive'];
+      if(Object.keys(value).some(key=>!setupAllowed.includes(key)))refuse('arguments_invalid','setup 包含不适用的选项。');
+      const defaults={
+        ...(value.config!==undefined?{configFile:value.config}:{}),
+        ...(value.channels!==undefined?{channels:value.channels.split(',').map(x=>x.trim()).filter(Boolean)}:{}),
+        ...(value['env-dir']!==undefined?{envDirectory:value['env-dir']}:{}),
+        ...(value['data-dir']!==undefined?{dataDirectory:value['data-dir']}:{}),
+        ...(value.mode!==undefined?{mode:value.mode}:{}),
+        ...(value['callback-hosts']!==undefined?{callbackHosts:value['callback-hosts'].split(',').map(x=>x.trim().toLowerCase()).filter(Boolean)}:{}),
+        ...(value['lark-app-id']!==undefined?{larkAppId:value['lark-app-id']}:{}),
+        ...(value['qq-app-id']!==undefined?{qqAppId:value['qq-app-id']}:{})
+      };
+      const resolved=value['non-interactive']||!process.stdin.isTTY?defaults:await promptSetupOptions(defaults);
+      write(await bootstrapConfig(resolved));return;
+    }
+    if(command==='allow-callback'){
+      if(Object.keys(value).some(key=>!['config','host','channels'].includes(key)))refuse('arguments_invalid','allow-callback 仅接受 --config、--host 和可选的 --channels。');
+      if(!value.config)refuse('config_required','请使用 --config 指定配置清单。');
+      if(!value.host)refuse('callback_host_invalid','请使用 --host 指定精确的回调域名。');
+      const channels=value.channels===undefined?undefined:value.channels.split(',').map(x=>x.trim()).filter(Boolean);
+      write(await allowCallbackHost({configFile:value.config,host:value.host,channels}));return;
     }
     const allowed=command==='init'?['config','channels','env-dir','data-dir','mode']:
       command==='run'?['config','confirm-live']:

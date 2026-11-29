@@ -1,0 +1,14 @@
+services:
+  dotbridge:
+    build: .
+    image: dot-bridge:0.10.2
+    restart: unless-stopped
+    stop_grace_period: 185s
+    network_mode: host
+    user: "${DOT_BRIDGE_UID:?Set DOT_BRIDGE_UID}:${DOT_BRIDGE_GID:?Set DOT_BRIDGE_GID}"
+    volumes:
+      - type: bind
+        source: "${DOT_BRIDGE_DATA_DIR:?Set DOT_BRIDGE_DATA_DIR to an existing private directory}"
+        target: /var/lib/dot-bridge
+        bind:
+          create_host_path: false

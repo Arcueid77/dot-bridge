@@ -1,12 +1,12 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import {parseEnv} from 'node:util';
 import {readPrivateFile} from '@dot-bridge/core/platform/private-files.js';
 import {existingWindowsPython} from '@dot-bridge/core/platform';
 import {readServiceKey} from '@dot-bridge/core/router/auth.js';
 import {readConfig as readRouterConfig} from '@dot-bridge/core/router/config.js';
 import {components, channelIds} from './components.js';
 import {refuse} from './errors.js';
+import {parseUniqueEnvironment} from './private-files.js';
 
 const bad=()=>refuse('configuration_invalid','配置格式不正确，请参考 examples/bridge.example.json。');
 function fields(value, allowed, required=allowed) {
@@ -50,6 +50,13 @@ export function readManifest(file) {
     refuse('manifest_unavailable','无法读取配置清单；文件应为有效 JSON，且不能使用链接。');
   } finally { if(fd!==undefined)fs.closeSync(fd); }
 }
+export function parseEnvironment(bytes) {
+  const text=new TextDecoder('utf-8',{fatal:true}).decode(bytes);
+  if(text.includes('\0'))throw Error();
+  const env=parseUniqueEnvironment(text);
+  for(const name of Object.keys(env))if(/^(NODE_|LD_|DYLD_)/i.test(name)||name.toUpperCase()==='DOT_BRIDGE_SUPERVISED')throw Error();
+  return env;
+}
 export function readEnvironment(file) {
   if(process.platform==='win32') {
     try {existingWindowsPython();}
@@ -58,13 +65,7 @@ export function readEnvironment(file) {
   let bytes;
   try {
     bytes=readPrivateFile(file,{maxBytes:65536});
-    const text=new TextDecoder('utf-8',{fatal:true}).decode(bytes);
-    if(text.includes('\0'))throw Error();
-    const names=[...text.matchAll(/^\s*(?:export\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*=/gm)].map(m=>m[1]);
-    if(new Set(names).size!==names.length)throw Error();
-    const env=parseEnv(text);
-    for(const name of Object.keys(env))if(/^(NODE_|LD_|DYLD_)/i.test(name)||name.toUpperCase()==='DOT_BRIDGE_SUPERVISED')throw Error();
-    return env;
+    return parseEnvironment(bytes);
   } catch { refuse('environment_unsafe','环境文件不可读或不安全；请检查属主、私有权限、链接及重复字段。'); }
   finally { bytes?.fill(0); }
 }

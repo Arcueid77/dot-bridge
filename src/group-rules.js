@@ -1,12 +1,11 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {createHash, randomBytes} from 'node:crypto';
-import {parseEnv} from 'node:util';
 import {readPrivateFile, openPrivateDirectory} from '@dot-bridge/core/platform/private-files.js';
-import {windowsWritePrivateFile} from '@dot-bridge/core/platform';
 import {interactionPolicy} from '@dot-bridge/core/channels/experience-policy.js';
 import {components} from './components.js';
-import {readEnvironment, readManifest, backendConfiguration} from './config.js';
+import {parseEnvironment, readManifest, backendConfiguration} from './config.js';
+import {formatEnvValue, upsertEnvSetting, writeNewPrivateFile} from './private-files.js';
 
 const digest = value => createHash('sha256').update(value).digest('hex');
 const groupChannel = {experience: {groups: true}};
@@ -28,13 +27,11 @@ function snapshot(manifest, channel) {
     throw new GroupRulesError('请选择已经接入并支持群聊的渠道。', 'group_channel_unavailable', 409);
   }
   const setting = channel === 'lark' ? 'LARK_INTERACTION_POLICY_FILE' : 'DOT_BRIDGE_INTERACTION_POLICY_FILE';
-  const envFile = manifest.channels[channel], env = readEnvironment(envFile);
+  const envFile = manifest.channels[channel];
   const environment = readPrivateFile(envFile, {maxBytes: 65536});
   let policy;
   try {
-    if (JSON.stringify(parseEnv(environment.toString('utf8'))) !== JSON.stringify(env)) {
-      throw new GroupRulesError('环境文件已经变化，请刷新后重试。', 'group_configuration_changed', 409);
-    }
+    const env = parseEnvironment(environment);
     policy = env[setting] ? readPrivateFile(env[setting], {maxBytes: 65536}) : Buffer.from('{"version":1}');
     const raw = JSON.parse(new TextDecoder('utf-8', {fatal: true}).decode(policy));
     if (raw?.version !== 1) throw new GroupRulesError('当前交互策略版本无法编辑。');
@@ -57,30 +54,8 @@ export function readGroupRules(manifest, channel) {
 }
 
 export function environmentValue(value) {
-  const candidates = ["'" + value + "'", '`' + value + '`', JSON.stringify(value), value];
-  for (const candidate of candidates) {
-    try { if (parseEnv('VALUE=' + candidate + '\n').VALUE === value) return candidate; } catch {}
-  }
-  throw new GroupRulesError('策略路径无法写入此环境文件，请选择可表示的私有目录。');
-}
-
-function replaceSetting(bytes, setting, value) {
-  const replacement = setting + '=' + environmentValue(value);
-  let found = false;
-  const lines = bytes.toString('utf8').split(/\r?\n/u).map(line => {
-    if (!new RegExp('^\\s*(?:export\\s+)?' + setting + '\\s*=').test(line)) return line;
-    if (found) throw new GroupRulesError('环境字段重复，请先核对原文件。');
-    found = true;
-    return replacement;
-  });
-  if (!found) lines.push(replacement);
-  return Buffer.from(lines.join('\n').replace(/\n*$/u, '\n'));
-}
-
-function writePrivate(file, bytes) {
-  if (process.platform === 'win32') return windowsWritePrivateFile(file, bytes);
-  const fd = fs.openSync(file, fs.constants.O_CREAT | fs.constants.O_EXCL | fs.constants.O_WRONLY | fs.constants.O_NOFOLLOW, 0o600);
-  try { fs.writeFileSync(fd, bytes); fs.fsyncSync(fd); } finally { fs.closeSync(fd); }
+  try { return formatEnvValue(value); }
+  catch { throw new GroupRulesError('策略路径无法写入此环境文件，请选择可表示的私有目录。'); }
 }
 
 export async function saveGroupRules(manifest, channel, groups, expectedRevision, {confirm = false, validate = backendConfiguration} = {}) {
@@ -106,7 +81,7 @@ export async function saveGroupRules(manifest, channel, groups, expectedRevision
     policyFile = path.join(parent, 'interaction-policy-' + suffix + '.json');
     policyBytes = Buffer.from(JSON.stringify({...current.raw, groups: providerGroups}, null, 2) + '\n');
     if (policyBytes.length > 65536) throw new GroupRulesError('群规则超过该渠道的私有配置大小限制。');
-    writePrivate(policyFile, policyBytes);
+    writeNewPrivateFile(policyFile, policyBytes);
     if (typeof policyDirectory.fd === 'number') fs.fsyncSync(policyDirectory.fd);
     await validate(manifest, channel, {...current.env, [current.setting]: policyFile});
     const latest = snapshot(readManifest(manifest.file), channel);
@@ -115,11 +90,11 @@ export async function saveGroupRules(manifest, channel, groups, expectedRevision
     } finally { latest.environment.fill(0); }
     environmentDirectory = openPrivateDirectory(path.dirname(current.envFile));
     const before = fs.lstatSync(current.envFile);
-    nextEnvironment = replaceSetting(current.environment, current.setting, policyFile);
+    nextEnvironment = upsertEnvSetting(current.environment, current.setting, policyFile);
     if (nextEnvironment.length > 65536) throw new GroupRulesError('环境文件超过大小限制。');
     temporary = path.join(path.dirname(current.envFile), '.dotbridge-' + channel + '-env-' + suffix + '.tmp');
-    writePrivate(temporary, nextEnvironment);
-    writePrivate(path.join(path.dirname(current.envFile), '.before-groups-' + channel + '-' + suffix + '.env'), current.environment);
+    writeNewPrivateFile(temporary, nextEnvironment);
+    writeNewPrivateFile(path.join(path.dirname(current.envFile), '.before-groups-' + channel + '-' + suffix + '.env'), current.environment);
     const reread = readPrivateFile(current.envFile, {maxBytes: 65536});
     try {
       const actual = fs.lstatSync(current.envFile);

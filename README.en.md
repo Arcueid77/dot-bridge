@@ -1,119 +1,123 @@
 # DotBridge
 
-Connect your chat apps to your existing ChatGPT dot. Send a message from your familiar chat app and let the same dot handle it and reply.
+Connect Weixin iLink, Feishu/Lark, QQ, DingTalk, WeCom, Telegram, Discord, and LINE to your existing ChatGPT dot. Send text, images, audio, and files from your daily chat apps and receive replies in the same conversation.
 
-This repository is the unified installation and operations entry point. Select Lark, QQ, DingTalk, WeCom, Weixin iLink, Discord, Telegram or LINE as needed. Each channel remains maintained in its own repository.
+[简体中文](README.md) · [Getting started](docs/getting-started.en.md) · [Chat experience](docs/channel-experience.en.md) · [Operations](docs/operations.en.md) · [Roadmap to 1.0](docs/im-roadmap.en.md)
 
-[简体中文](README.md) · [Getting started](docs/getting-started.en.md) · [Operations](docs/operations.en.md) · [Roadmap to 1.0](docs/im-roadmap.en.md) · [Releases and verification](https://github.com/Arcueid77/dot-bridge/releases)
+## Quick start (Telegram example)
 
+Use an account with access to ChatGPT dot and Secure MCP Tunnels, plus an always-on host. Native execution requires Node.js `>=24.15 <25`. [Official Tunnel documentation](https://developers.openai.com/api/docs/guides/secure-mcp-tunnels)
 
-Received attachments can be reused by their source-message index, without copying Base64 through the model. Platform format, size and media-configuration limits still apply. Plain UTF-8 and BOM-marked UTF-16 documents include bounded text excerpts; truncated excerpts are explicitly marked and the original file remains available.
+### Linux Docker Compose
 
-## Available channels
+Run these commands as the unprivileged user that runs your Tunnel client. Compose uses the host network and that user's UID and GID. The bridge listens on `127.0.0.1` and stores private files in a directory on the host. [Docker host networking](https://docs.docker.com/engine/network/drivers/host/)
 
-All channels default to the owner's private conversation. Lark, QQ, DingTalk, WeCom, Telegram and Discord may explicitly opt into protected groups; topics follow provider capabilities. Replies return to the original conversation.
+```bash
+git clone https://github.com/Arcueid77/dot-bridge.git
+cd dot-bridge
+export DOT_BRIDGE_UID="$(id -u)" DOT_BRIDGE_GID="$(id -g)"
+export DOT_BRIDGE_DATA_DIR="$HOME/.local/share/dot-bridge"
+install -d -m 0700 "$DOT_BRIDGE_DATA_DIR"
+docker compose run --build --rm dotbridge setup --non-interactive \
+  --data-dir /var/lib/dot-bridge --channels telegram
+```
 
-| Channel | Receive | Reply |
-| --- | --- | --- |
-| Feishu / Lark | Text, images, audio, files | Text, images, audio, files |
-| Official QQ bot | Text, images, audio, files | Text, images, native voice, files |
-| DingTalk | Text, images, audio, files | Text, images, AMR voice, files |
-| WeCom smart bot | Text, images, files; platform transcript for voice | Text, images, AMR voice, files |
-| Weixin iLink | Text, images, audio, files, video | Text, images, native voice, files |
-| Discord | Text, images, audio, files, video, stickers | Text, images, optional native voice, files, video, sticker images |
-| Telegram | Text, images, audio, files, video, stickers | Text, images, voice, files, MP4 video, native stickers |
-| LINE | Text, images, audio, files | Text; images and audio after explicitly configuring temporary media delivery |
+Create or select your Telegram bot and confirm its previous consumer has stopped. Store its bot token in `$DOT_BRIDGE_DATA_DIR/private/telegram.token` with mode `0600`. When the pairing command prompts you, send the requested message from your own Telegram account. [Telegram pairing guide](docs/getting-started.en.md#3-create-and-pair-a-telegram-bot)
 
-## Interaction capabilities
+```bash
+docker compose run --rm --entrypoint node dotbridge \
+  node_modules/dot-telegram-bridge/scripts/pair-owner.js \
+  --token-file /var/lib/dot-bridge/private/telegram.token \
+  --credentials-file /var/lib/dot-bridge/private/telegram.credentials.json \
+  --confirm-stopped --confirm-private-storage
+docker compose run --rm dotbridge doctor --config /var/lib/dot-bridge/bridge.json
+docker compose up -d
+```
 
-See [chat features](docs/channel-experience.en.md) for buttons, long answers, albums and reminder management.
+Run the official Tunnel client on the Linux host. Use the `routerEndpoint` reported by `setup` as the MCP target. Set `X-Dot-Bridge-Service-Key` to a `file:` reference to the absolute host path of `$DOT_BRIDGE_DATA_DIR/private/keys/aggregate-service-key`. Follow the guide to connect the plugin and subscribe in your original dot. [Tunnel and subscription setup](docs/getting-started.en.md#5-start-the-official-tunnel-client)
 
-| Capability | Lark | QQ | Weixin iLink | Telegram | Discord |
-| --- | --- | --- | --- | --- | --- |
-| Processing feedback | Reactions/status card | Native input notice | Official typing | Reaction/typing | Reaction/typing |
-| Progressive replies | Same card | Native stream | Not offered | Edit one message | Edit one message |
-| Recent context | Yes | Yes | Yes | Yes | Yes |
-| Group/topic rules | Opt-in | Owner private | Owner private | Opt-in | Opt-in |
-| Owner chat commands | Yes | Yes | Yes | Yes | Yes |
+If the subscription requires a callback hostname to be approved, verify it in the original dot and replace the example hostname below. Restart the bridge and retry the subscription.
 
-New groups stay disabled. Protected per-channel policy controls feedback, genuine progressive updates and long-text parts. See [shared interactions](docs/new-channels.en.md#shared-interaction-and-group-rules) for configuration and hosted-dot control boundaries.
+```bash
+docker compose run --rm dotbridge allow-callback \
+  --config /var/lib/dot-bridge/bridge.json --channels telegram --host callback.example.com
+docker compose restart dotbridge
+```
 
-Owner DMs support `/status`, `/queue`, `/subscription`, and `/cancel [reference]` for local bridge work. The shared runtime separates final delivery status from the typing lease: beginning work still needs one final reply. Hosted-dot pause/reset/approval remain in the original platform.
-
-See [channel setup and limits](docs/new-channels.en.md) for formats and size limits. Audio understanding depends on the dot host. Tools keep original audio and reference transcripts distinct. Optional local Whisper requires a protected Linux runtime.
-
-Lark media requires the corresponding interaction policy and app permissions; follow the component's configuration guide.
-
-DingTalk, WeCom, Weixin, Discord and Telegram default to a complete text file above native single-message limits. Telegram/Discord can opt into durably acknowledged native parts. LINE splits long text within one reply request; media hosting remains disabled until configured, and generic file messages are not available. Audio replies can use existing recordings or the explicitly enabled protected local speech synthesizer.
-
-## Install
-
-Use **Node.js >=24.15 and <25** on a continuously available computer or VPS. Windows supports foreground operation and Linux provides systemd. A deployment computer can disconnect while the remote service continues. macOS is unverified; trials and feedback are welcome.
-
-Windows also needs an existing Python 3 interpreter for private-file ACL checks. Set `DOT_BRIDGE_PYTHON` to its absolute path as described in [operations](docs/operations.en.md#windows-private-files).
+### Native Node.js
 
 ```bash
 git clone https://github.com/Arcueid77/dot-bridge.git
 cd dot-bridge
 npm ci --omit=dev --ignore-scripts --no-audit --no-fund
-npm run bridge -- channels
-npm run bridge -- guide --channels telegram
+
+# Interactive wizard: creates private directories, keys, .env files, and bridge.json
+npm run bridge -- setup
 ```
 
-Pinned component artifacts are included, so no sibling source checkouts are needed. This is a source installation, not a published npm registry package.
-
-## Connect existing configuration
-
-Keep your paired credentials, keys, databases and original event subscriptions. Stop the previous corresponding consumers before starting the unified entry point. Run checks and foreground operation as the final runtime user:
+Complete the pairing step printed by the wizard. These commands use the wizard's default manifest path.
 
 ```bash
-npm run bridge -- init --config ./bridge.json --mode live --channels lark,qq --env-dir /var/lib/dot-bridge/private --data-dir /var/lib/dot-bridge
-npm run bridge -- doctor --config ./bridge.json
-npm run bridge -- run --config ./bridge.json --confirm-live
+node bin/dotbridge.js doctor --config "$HOME/.dot-bridge/bridge.json"
+node bin/dotbridge.js run --config "$HOME/.dot-bridge/bridge.json" --confirm-live
 ```
 
-Choose `--channels lark` for Lark alone. Omitted channels need no credentials and start no consumers. `init` creates a path-only manifest; it does not generate credentials or overwrite an existing manifest. Edit an existing manifest directly.
-
-Press **Ctrl+C** to stop foreground operation. See [operations](docs/operations.en.md) for first-time pairing, persistent services, updates and rollback.
+Use the wizard's `routerEndpoint` and `aggregateServiceKeyFile` to configure the official Tunnel client. Refresh the plugin catalog and subscribe in your original dot. If approval is required, replace the example with the verified callback hostname, restart the bridge, and retry the subscription. [Tunnel and subscription setup](docs/getting-started.en.md#5-start-the-official-tunnel-client)
 
 ```bash
-npm run bridge -- status --config ./bridge.json
-npm run bridge -- service render --config ./bridge.json --output ./systemd-output
-sudo node bin/dotbridge.js service start --config ./bridge.json --confirm-live
-sudo node bin/dotbridge.js service stop --config ./bridge.json
-sudo node bin/dotbridge.js service restart --config ./bridge.json --confirm-live
-sudo node bin/dotbridge.js service status --config ./bridge.json
+node bin/dotbridge.js allow-callback --config "$HOME/.dot-bridge/bridge.json" --host callback.example.com
 ```
 
-`guide` shows platform setup steps. `doctor` checks installed components and protected configuration. `status` reports authenticated catalogs, gateway and subscription states separately, plus recent redacted subscription failures where available. Real delivery also requires the official Tunnel and a valid original-dot subscription.
+The pinned component tarballs are in `vendor/`. On Windows, set `DOT_BRIDGE_PYTHON` to an installed Python 3 interpreter. macOS remains unverified, and feedback from macOS users is welcome. [Windows private files](docs/operations.en.md#windows-private-files)
 
-## Local management
+## Supported channels
 
-Open a local dashboard for channel status, owner pairing guidance, original-dot subscriptions, configuration checks, and upgrade preparation:
+All channels default to the **owner's private conversation**. The table shows where group and topic rules can be enabled.
+
+| Channel | Receive | Reply | Interaction highlights |
+| --- | --- | --- | --- |
+| Feishu / Lark | Text, images, audio, files | Text, images, audio, files | Reactions/status card, progressive card, choices, groups |
+| Official QQ bot | Text, images, audio, files | Text, images, native voice, files | Native typing, native stream, numbered choices, groups |
+| Weixin iLink | Text, images, audio, files, video | Text, images, native voice, files | Official typing, numbered choices |
+| Telegram | Text, images, audio, files, video, stickers | Text, images, voice, files, MP4 video, stickers | Reaction/typing, live edit, buttons, groups/topics |
+| Discord | Text, images, audio, files, video, stickers | Text, images, optional native voice, files, video, stickers | Reaction/typing, live edit, buttons/selects, groups/topics |
+| DingTalk | Text, images, audio, files | Text, images, AMR voice, files | Groups |
+| WeCom smart bot | Text, images, files (platform transcript for voice) | Text, images, AMR voice, files | Groups |
+| LINE | Text, images, audio, files | Text (images/audio with media publisher) | Chunked long text |
+
+- **Media & long replies**: Received attachments can be sent back by index; long answers default to a complete file attachment (or durable native chunks where supported). Local Whisper transcription and `espeak-ng` speech synthesis are detailed in [channel limits](docs/new-channels.en.md).
+- **Owner DM commands**: `/status`, `/queue`, `/subscription`, and `/cancel [reference]`. Proactive scheduled messages are disabled by default; see [scheduled messages](docs/scheduled-messages.en.md).
+
+## Common operations
 
 ```bash
-node bin/dotbridge.js ui --config /var/lib/dot-bridge/bridge.json
+# Inspect binding, gateway, subscription, and recent delivery state
+node bin/dotbridge.js status --config "$HOME/.dot-bridge/bridge.json"
+
+# Open the loopback management dashboard (use --demo for an account-free preview)
+node bin/dotbridge.js ui --config "$HOME/.dot-bridge/bridge.json"
+
+# Render Linux systemd units
+node bin/dotbridge.js service render --config "$HOME/.dot-bridge/bridge.json" --output ./systemd-output
 ```
 
-Open the loopback URL printed by the command. Use `ui --demo` for a synthetic, account-free preview. The dashboard does not accept credentials, start another consumer, create subscriptions, or execute a target release. Configuration saves retain a private backup and take effect after an administrator reviews and restarts services. See the [management guide](docs/management.en.md).
+Install the generated systemd units, then start them with `service start`. [Linux operations guide](docs/operations.en.md)
 
-## Independent components
+## Architecture and further reading
 
-| Repository | Responsibility |
+```mermaid
+flowchart LR
+    IM[8 IM channels] <--> P[Independent providers]
+    P <--> R[Unified MCP router 127.0.0.1]
+    R <--> T[Official Secure MCP Tunnel]
+    T <--> D[Existing dot]
+```
+
+| Document | Topic |
 | --- | --- |
-| This distribution | Installation, selected channels, services and pinned composition |
-| [dot-bridge-core](https://github.com/Arcueid77/dot-bridge-core) | Shared transport, private storage, protocol/router and processing |
-| [dot-lark-bridge](https://github.com/Arcueid77/dot-lark-bridge) | Feishu/Lark |
-| [dot-qq-bridge](https://github.com/Arcueid77/dot-qq-bridge) | Official QQ bot |
-| [dot-dingtalk-bridge](https://github.com/Arcueid77/dot-dingtalk-bridge) | DingTalk |
-| [dot-wecom-bridge](https://github.com/Arcueid77/dot-wecom-bridge) | WeCom smart bot |
-| [dot-weixin-bridge](https://github.com/Arcueid77/dot-weixin-bridge) | Weixin iLink |
-| [dot-discord-bridge](https://github.com/Arcueid77/dot-discord-bridge) | Discord |
-| [dot-telegram-bridge](https://github.com/Arcueid77/dot-telegram-bridge) | Telegram |
-| [dot-line-bridge](https://github.com/Arcueid77/dot-line-bridge) | LINE Messaging API |
-
-The `channels` command lists installed adapters. The [roadmap](docs/im-roadmap.en.md) separates implementation, account onboarding and release acceptance. [Development](docs/development.md) covers source versions and packaging.
-
-## Scheduled messages
-
-Explicit `DOT_BRIDGE_OUTBOUND=owner-text` enables owner-only text and fixed reminders per channel. Dynamic reports are generated by the original dot's saved tasks. QQ also implements this path; verify the account's platform eligibility and quota before activation. Explicit rejection pauses the intent as `rejected`; ambiguous results remain `uncertain`. See [scheduled messages](docs/scheduled-messages.en.md).
+| [Getting started](docs/getting-started.en.md) | End-to-end app setup, Tunnel wiring, and subscription walkthrough |
+| [Operations](docs/operations.en.md) | Private permissions, Windows ACLs, migration, systemd, rollback |
+| [Management](docs/management.en.md) | Local dashboard, group policy editor, release verification |
+| [Channel setup & limits](docs/new-channels.en.md) | Provider protocols, media bounds, speech, and group rules |
+| [Chat experience](docs/channel-experience.en.md) | Choices, long replies, albums, and reminders |
+| [Development](docs/development.md) | Pinned component lock ([components.lock.json](components.lock.json)), packaging, acceptance |

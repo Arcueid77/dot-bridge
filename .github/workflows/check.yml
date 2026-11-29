@@ -29,3 +29,41 @@ jobs:
       - run: npm ci --omit=dev --ignore-scripts --no-audit --no-fund
       - run: npm run check
       - run: npm test
+      - name: Verify Docker Compose readiness from the host
+        if: runner.os == 'Linux'
+        timeout-minutes: 8
+        shell: bash
+        run: |
+          export DOT_BRIDGE_UID="$(id -u)" DOT_BRIDGE_GID="$(id -g)"
+          export DOT_BRIDGE_DATA_DIR="$(mktemp -d "$RUNNER_TEMP/dotbridge-compose.XXXXXX")"
+          docker compose build
+          docker compose run --rm -T dotbridge setup --non-interactive \
+            --data-dir /var/lib/dot-bridge --channels telegram --mode readiness > "$RUNNER_TEMP/dotbridge-setup.json"
+          docker compose run --rm -T dotbridge doctor --config /var/lib/dot-bridge/bridge.json
+          container="$(docker compose run --detach --rm -T dotbridge run --config /var/lib/dot-bridge/bridge.json)"
+          trap 'docker stop --time 30 "$container" >/dev/null || true' EXIT
+          node --input-type=module <<'NODE'
+          import assert from 'node:assert/strict';
+          import fs from 'node:fs';
+          import path from 'node:path';
+          import {setTimeout as delay} from 'node:timers/promises';
+          import {readPrivateFile} from '@dot-bridge/core/platform/private-files.js';
+          import {inspectMcp} from './src/rpc.js';
+
+          const setup = JSON.parse(fs.readFileSync(path.join(process.env.RUNNER_TEMP, 'dotbridge-setup.json'), 'utf8'));
+          const endpoint = new URL(setup.routerEndpoint);
+          const keyFile = path.join(process.env.DOT_BRIDGE_DATA_DIR, 'private', 'keys', 'aggregate-service-key');
+          const key = readPrivateFile(keyFile).toString('utf8');
+          const deadline = Date.now() + 35000;
+          let names;
+          while (Date.now() < deadline) {
+            const result = await inspectMcp({host: endpoint.hostname, port: Number(endpoint.port), key}).catch(() => null);
+            if (result?.status === 200) {
+              names = result.body.result.tools.map(tool => tool.name);
+              break;
+            }
+            await delay(250);
+          }
+          assert.deepEqual(names, ['check_telegram_readiness']);
+          console.log('Authenticated Docker Compose readiness from the Linux host.');
+          NODE
