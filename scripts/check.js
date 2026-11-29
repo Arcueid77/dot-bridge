@@ -27,7 +27,13 @@ for(const folder of ['bin','src','scripts','test'])for(const file of fs.readdirS
  const result=spawnSync(process.execPath,['--check',path.join(root,folder,file)],{encoding:'utf8',windowsHide:true});
  if(result.status!==0){process.stderr.write(result.stderr);process.exit(1);}count++;
 }
-for(const file of ['README.md','README.en.md','docs/development.md','docs/im-roadmap.md'])if(!fs.existsSync(path.join(root,file)))throw Error('Required documentation is missing.');
+const requiredFiles = [
+  'README.md', 'README.en.md', 'docs/development.md', 'docs/im-roadmap.md',
+  'src/management-ui.html', 'src/management-ui.css', 'src/management-ui.js',
+];
+for (const file of requiredFiles) {
+  if (!fs.existsSync(path.join(root, file))) throw Error(`Required distribution file is missing (${file}).`);
+}
 const releaseNotes=spawnSync(process.execPath,[path.join(root,'scripts/release-notes.js'),'--check'],{encoding:'utf8',windowsHide:true});
 if(releaseNotes.status!==0)throw Error('Invalid versioned release acceptance data. '+(releaseNotes.stderr??''));
-console.log(`Checked ${count} JavaScript files, pinned artifacts, installed versions and required documentation.`);
+console.log(`Checked ${count} JavaScript files, pinned artifacts, installed versions and required distribution files.`);

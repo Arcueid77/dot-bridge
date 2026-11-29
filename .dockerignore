@@ -12,6 +12,8 @@
 !bin/*.js
 !src/
 !src/*.js
+!src/management-ui.css
+!src/management-ui.html
 !scripts/
 !scripts/*.js
 !scripts/*.mjs

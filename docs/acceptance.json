@@ -71,28 +71,36 @@
     "0.10.2": {
       "changes": {
         "zh": [
+          "`setup` 生成私有目录、各渠道独立密钥和配置清单，并指引完成本人配对。`allow-callback` 写入核实过的回调域名，保留其他多行配置。",
+          "Linux 新增 Docker Compose 安装，宿主机上的官方 Tunnel 可通过回环地址访问 MCP。中英文快速开始涵盖配对、离线检查和启动。",
+          "0.10 系列加入长任务结果保存、会话队列策略、本地 eSpeak 语音、群规则编辑和运行中工具目录对账。",
           "订阅切换按发起请求时的版本核对，QQ 和飞书保留在途发送的真实回执。",
           "串行队列等待前一条的回调重试，超限旧附件单独挂起，历史记录较多时仍会更新新消息的处理提示。",
           "状态页显示最近入站、dot 回调、回复提交和平台回执。一次目录核对复用经过鉴权的运行时目录。",
           "提醒正文到期后禁用重试，未核对的发送结果和去重标识可在正文清理后保留。",
-          "LINE 本地语音生成最长 60 秒的 M4A。私有迁移工具检查所选 LINE 媒体配置及其引用的密钥。"
+          "LINE 本地语音生成最长 60 秒的 M4A，符合媒体发布器的格式和时长要求。"
         ],
         "en": [
+          "`setup` creates private directories, independent channel keys and a manifest, then guides owner pairing. `allow-callback` adds a verified hostname while preserving other multiline settings.",
+          "Linux Docker Compose brings up the bridge with an MCP endpoint on host loopback for the official Tunnel client. The bilingual quick start covers pairing, offline checks and startup.",
+          "The 0.10 series adds retained long-task results, conversation queue policies, local eSpeak speech, group-rule editing and runtime catalog reconciliation.",
           "Late callback responses are scoped to the subscription revision that initiated them. QQ and Lark retain the outcome of in-flight provider sends.",
           "Serial queues wait for earlier callback retries. Oversized retained attachments are held separately, and recent processing feedback remains available with a large history.",
           "The status page shows recent input, dot callback, reply submission and provider acknowledgement. Catalog inspection reuses the authenticated runtime snapshot.",
           "Expired reminder text is unavailable for retry. Unresolved delivery outcomes and deduplication markers survive content cleanup.",
-          "LINE speech produces M4A up to 60 seconds. The private migration tool includes the selected LINE media configuration and its referenced keys."
+          "LINE speech produces M4A up to 60 seconds, matching the media publisher's format and duration limits."
         ]
       },
       "observations": {
         "zh": [
-          "本版本的验收采用合成输入和网络夹具。LINE 的 M4A 回归使用实际 FFmpeg 编码，并通过本地媒体发布器检查。",
-          "真实账号往返和生产切换等待按本版本验收。0.10.1 的网页私聊证据保留在对应版本记录。"
+          "Linux 和 Windows CI 覆盖安装与测试。Linux CI 构建并启动 Compose 容器，以禁用平台传输的 Telegram 后端验证宿主机可鉴权读取 MCP 目录。LINE 的 M4A 回归使用实际 FFmpeg 编码和本地媒体发布器。",
+          "历次维护记录包含 QQ、飞书、微信、Telegram、Discord 的真实消息往返，以及飞书卡片、Telegram 和 Discord 渐进回复和重启后继续回复。此前也在 Linux VPS 上运行过服务和测试。0.10.1 的飞书、Telegram 和 Discord 本人私聊验收见对应版本。",
+          "本次构建的真实账号往返、新增交互和 VPS 切换仍待现场验收。钉钉、企业微信、LINE 尚待真实账号接入验证。macOS 尚未验证，欢迎试用并反馈。"
         ],
         "en": [
-          "This version is checked with synthetic input and network fixtures. The LINE M4A regression uses real FFmpeg encoding and the local media publisher.",
-          "Real-account round trips and production activation await verification for this build. The 0.10.1 web-chat results are recorded under that version."
+          "Linux and Windows CI cover installation and tests. Linux CI builds and starts the Compose container and authenticates to the MCP catalog from the host with Telegram transport disabled. The LINE M4A regression uses real FFmpeg encoding and the local media publisher.",
+          "Earlier maintainer runs cover real messages on QQ, Lark, Weixin, Telegram and Discord, plus Lark cards, progressive Telegram and Discord replies, and replies after restart. Earlier builds ran services and tests on a Linux VPS. The 0.10.1 owner-chat results for Lark, Telegram and Discord remain in that version's record.",
+          "Real-account round trips, new interaction features and VPS cutover for this build await field verification. Real-account onboarding for DingTalk, WeCom and LINE remains pending. macOS remains unverified, and feedback is welcome."
         ]
       },
       "channels": {
