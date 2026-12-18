@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="en" class="no-js">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DotBridge — Your ChatGPT dot in eight messaging apps</title>
+  <meta name="description" content="Connect your existing ChatGPT dot to Lark, QQ, WeChat, Telegram, Discord, DingTalk, WeCom and LINE. Host the open-source bridge yourself and get replies in the same chat.">
+  <meta name="theme-color" content="#fcf6ec">
+  <link rel="canonical" href="https://arcueid77.github.io/dot-bridge/">
+  <link rel="icon" href="images/bridge.svg" type="image/svg+xml">
+  <meta property="og:title" content="DotBridge — Eight apps. One dot.">
+  <meta property="og:description" content="A self-hosted, open-source bridge between your messaging apps and your existing ChatGPT dot.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://arcueid77.github.io/dot-bridge/">
+  <meta property="og:image" content="https://arcueid77.github.io/dot-bridge/images/share.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="DotBridge. Eight apps. One dot. A paper plane flies across a blue suspension bridge at sunset.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="DotBridge — Eight apps. One dot.">
+  <meta name="twitter:description" content="Bring your existing ChatGPT dot into your favorite messaging apps.">
+  <meta name="twitter:image" content="https://arcueid77.github.io/dot-bridge/images/share.png">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "DotBridge",
+    "url": "https://arcueid77.github.io/dot-bridge/",
+    "applicationCategory": "CommunicationApplication",
+    "operatingSystem": "Linux, Windows",
+    "license": "https://github.com/Arcueid77/dot-bridge/blob/main/LICENSE",
+    "downloadUrl": "https://github.com/Arcueid77/dot-bridge/releases/latest",
+    "description": "Open-source, self-hosted bridge for connecting messaging apps to an existing ChatGPT dot using Secure MCP Tunnel."
+  }
+  </script>
+  <script>
+    // Set the language before first paint, even when storage is blocked.
+    const preferenceKey = 'dotbridge.site.language'
+    const browserLanguage = () => /^zh(?:-|$)/i.test(navigator.language) ? 'zh' : 'en'
+    let preferred
+    try { preferred = localStorage.getItem(preferenceKey) } catch {}
+    const query = new URLSearchParams(location.search).get('lang')
+    const language = [query, preferred].find(value => value === 'zh' || value === 'en')
+    document.documentElement.lang = (language || browserLanguage()) === 'zh' ? 'zh-CN' : 'en'
+  </script>
+  <link rel="preload" as="font" href="fonts/dm-sans-normal.woff2" type="font/woff2" crossorigin>
+  <link rel="preload" as="font" href="fonts/fraunces-italic.woff2" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="site.css">
+  <script src="site.js" defer></script>
+</head>
+<body id="top">
+  <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
+    <symbol id="i-right" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></symbol>
+    <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 21V4m-7 7 7-7 7 7"/></symbol>
+    <symbol id="i-out" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 2v13m-5-5 5 5 5-5M3 15v4q0 2 2 2h14q2 0 2-2v-4"/></symbol>
+    <symbol id="i-language" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4" ry="9.5"/><path d="M3 12h18"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M2 6h20M2 12h20M2 18h20"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M3 12h18M12 3v18"/></symbol>
+    <symbol id="i-minus" viewBox="0 0 24 24"><path d="M3 12h18"/></symbol>
+    <symbol id="i-zoom" viewBox="0 0 24 24"><path d="M9 4H4v5M4 15v5h5m6 0h5v-5M20 9V4h-5"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V4q0-2-2-2H4Q2 2 2 4v9q0 2 2 2h1"/></symbol>
+    <symbol id="i-apps" viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></symbol>
+    <symbol id="i-pair" viewBox="0 0 24 24"><path d="m10 7 3-3a5 5 0 0 1 7 7l-3 3m-3 3-3 3a5 5 0 0 1-7-7l3-3m1 6 8-8"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><path d="M2 7h3m6 0h11M2 17h11m6 0h3"/><circle cx="8" cy="7" r="3"/><circle cx="16" cy="17" r="3"/></symbol>
+    <symbol id="i-alarm" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M6 2 2 6m16-4 4 4"/></symbol>
+  </svg>
+  <noscript><a href="https://github.com/Arcueid77/dot-bridge/blob/main/README.md" lang="zh-Hans">简体中文文档</a></noscript><a href="#main" class="skip"><span lang="en">Skip to content</span><span lang="zh-CN">跳到正文</span></a>
+    <header class="wrap masthead">
+      <a class="brand" href="#top"><img width="48" height="41" src="images/bridge.svg" alt="">DotBridge</a>
+      <div class="tools">
+        <div class="languages js-only">
+          <button class="locale" type="button" aria-expanded="false" aria-controls="languages" aria-label="EN, choose language" data-zh-label="切换语言，简体中文">
+            <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-language"/></svg><span lang="en">EN</span><span lang="zh-CN">简体中文</span><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-down"/></svg>
+          </button>
+          <div class="popup" id="languages" hidden>
+            <button type="button" data-lang="zh" lang="zh-Hans">简体中文</button>
+            <button type="button" data-lang="en" lang="en-US">English</button>
+            <button type="button" data-lang="auto"><span lang="en">Use browser language</span><span lang="zh-CN">跟随浏览器</span></button>
+          </div>
+        </div>
+        <a class="github" href="https://github.com/Arcueid77/dot-bridge" aria-label="GitHub"><img src="images/github.svg" width="20" height="20" alt=""><span>GitHub</span></a>
+        <button class="hamburger js-only" type="button" aria-controls="nav" aria-expanded="false" aria-label="Navigation menu" data-zh-label="导航菜单"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-menu"/></svg><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-close"/></svg></button>
+      </div>
+      <nav id="nav" aria-label="Main navigation" data-zh-label="主导航">
+        <a href="#features"><span lang="en">Features</span><span lang="zh-CN">功能预览</span></a>
+        <a href="#start"><span lang="en">Quick start</span><span lang="zh-CN">快速开始</span></a>
+        <a href="https://github.com/Arcueid77/dot-bridge/blob/main/README.en.md" data-zh-href="https://github.com/Arcueid77/dot-bridge/blob/main/README.md"><span lang="en">Docs</span><span lang="zh-CN">使用文档</span><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-out"/></svg></a>
+        <a href="#faq"><span lang="en">FAQ</span><span lang="zh-CN">常见问题</span></a>
+      </nav>
+    </header>
+    <main id="main">
+      <section class="hero" aria-labelledby="title">
+        <picture class="art">
+          <source media="(max-width: 760px)" srcset="images/strait-mobile.webp">
+          <source media="(max-width: 1400px) and (max-resolution: 1.25dppx)" srcset="images/strait-small.webp">
+          <img src="images/strait.webp" width="2022" height="778" alt="" fetchpriority="high">
+        </picture>
+        <div class="wrap intro">
+          <p class="eyebrow"><span lang="en">Open source &nbsp;·&nbsp; Self-hosted</span><span lang="zh-CN">开源 &nbsp;·&nbsp; 自托管</span></p>
+          <h1 id="title">
+            <span lang="en">Eight apps.<br>One <em>dot</em><b>.</b></span>
+            <span lang="zh-CN">八款应用，<br>同一个 <em>dot</em><b>.</b></span>
+          </h1>
+          <p class="lead"><span lang="en">Bring your existing ChatGPT dot into your favorite messaging apps. Get replies in the same chat.</span><span lang="zh-CN">把 ChatGPT dot 接进你常用的聊天软件。<br>发文字、图片或文件，在原对话里看回复。</span></p>
+          <div class="actions">
+            <a class="primary" href="#start"><span lang="en">Get started</span><span lang="zh-CN">开始使用</span><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-right"/></svg></a>
+            <a class="secondary" href="https://github.com/Arcueid77/dot-bridge/releases/latest"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-download"/></svg><span lang="en">Download source</span><span lang="zh-CN">下载最新源码</span></a>
+          </div>
+        </div>
+      </section>
+      <section class="channels" aria-label="Supported messaging apps" data-zh-label="支持的聊天应用">
+        <ul class="wrap">
+          <li>
+            <button type="button" aria-haspopup="dialog" data-app="lark">
+              <img src="images/lark.svg" alt="" width="30" height="30"><span lang="en">Lark</span><span lang="zh-CN">飞书</span>
+            </button>
+            <template id="lark">
+              <h2 id="app-title"><img src="images/lark.svg" alt="" width="38" height="38"><span lang="en">Lark</span><span lang="zh-CN">飞书</span></h2>
+              <p><span lang="en">Ask about a document in a private chat, or mention the bot in a group you’ve allowed. Lark can show a reaction and update the same answer card as the reply arrives.</span><span lang="zh-CN">在私聊里发文档提问，或在指定群里 @ 机器人。飞书可以用表情回应，再在同一张卡片里逐步更新答案。</span></p>
+            </template>
+          </li>
+          <li>
+            <button type="button" aria-haspopup="dialog" data-app="qq">
+              <img src="images/qq.svg" alt="" width="30" height="30">QQ
+            </button>
+            <template id="qq">
+              <h2 id="app-title"><img src="images/qq.svg" alt="" width="38" height="38"><span lang="en">QQ</span><span lang="zh-CN">QQ</span></h2>
+              <p><span lang="en">Pair your private chat with the official QQ bot. See when it’s typing and follow a streaming reply. You can also exchange voice messages and files.</span><span lang="zh-CN">用 QQ 官方机器人绑定本人私聊。你能看到输入提示和逐步更新的回复，还可以发送语音和文件。</span></p>
+            </template>
+          </li>
+          <li>
+            <button type="button" aria-haspopup="dialog" data-app="wechat">
+              <img src="images/wechat.svg" alt="" width="30" height="30"><span lang="en">WeChat</span><span lang="zh-CN">微信</span>
+            </button>
+            <template id="wechat">
+              <h2 id="app-title"><img src="images/wechat.svg" alt="" width="38" height="38"><span lang="en">WeChat</span><span lang="zh-CN">微信</span></h2>
+              <p><span lang="en">Connect a private chat through Weixin iLink. Send a photo, voice note, video or file and get a reply in that conversation.</span><span lang="zh-CN">通过微信 iLink 接入本人私聊。发一张照片、一段语音、视频或文件，直接在微信里看回复。</span></p>
+            </template>
+          </li>
+          <li>
+            <button type="button" aria-haspopup="dialog" data-app="telegram">
+              <img src="images/telegram.svg" alt="" width="30" height="30">Telegram
+            </button>
+            <template id="telegram">
+              <h2 id="app-title"><img src="images/telegram.svg" alt="" width="38" height="38"><span lang="en">Telegram</span><span lang="zh-CN">Telegram</span></h2>
+              <p><span lang="en">Send files, videos or stickers to your bot. Watch an answer update in place or choose a reply with buttons. You can opt in to specific groups and topics.</span><span lang="zh-CN">给机器人发文件、视频或贴纸。回复可以在原消息里更新，也能用按钮选答案。可按需启用指定群和话题。</span></p>
+            </template>
+          </li>
+          <li>
+            <button type="button" aria-haspopup="dialog" data-app="discord">
+              <img src="images/discord.svg" alt="" width="30" height="30">Discord
+            </button>
+            <template id="discord">
+              <h2 id="app-title"><img src="images/discord.svg" alt="" width="38" height="38"><span lang="en">Discord</span><span lang="zh-CN">Discord</span></h2>
+              <p><span lang="en">Chat in DMs or allow selected channels and threads. Use buttons and menus for choices, and follow long answers as the bot edits its reply.</span><span lang="zh-CN">在私信里提问，或按需开放指定频道和讨论串。可以用按钮和菜单做选择，长回复会在原消息里持续更新。</span></p>
+            </template>
+          </li>
+          <li>
+            <button type="button" aria-haspopup="dialog" data-app="dingtalk">
+              <img src="images/dingtalk.svg" alt="" width="30" height="30"><span lang="en">DingTalk</span><span lang="zh-CN">钉钉</span>
+            </button>
+            <template id="dingtalk">
+              <h2 id="app-title"><img src="images/dingtalk.svg" alt="" width="38" height="38"><span lang="en">DingTalk</span><span lang="zh-CN">钉钉</span></h2>
+              <p><span lang="en">Use a Stream bot to exchange text, images, audio and files. You can set rules for specific groups as well as use private chats.</span><span lang="zh-CN">用 Stream 机器人收发文字、图片、音频和文件。除了私聊，也可以给指定群设置触发规则。</span></p>
+              <p class="note"><span lang="en">Live account testing is still pending for this integration.</span><span lang="zh-CN">此渠道还待真实账号验证。</span></p>
+            </template>
+          </li>
+          <li>
+            <button type="button" aria-haspopup="dialog" data-app="wecom">
+              <img src="images/wecom.svg" alt="" width="30" height="30"><span lang="en">WeCom</span><span lang="zh-CN">企业微信</span>
+            </button>
+            <template id="wecom">
+              <h2 id="app-title"><img src="images/wecom.svg" alt="" width="38" height="38"><span lang="en">WeCom</span><span lang="zh-CN">企业微信</span></h2>
+              <p><span lang="en">Connect a smart bot with a persistent connection for text, images and files. Voice input uses the transcript provided by WeCom.</span><span lang="zh-CN">通过长连接智能机器人收发文字、图片和文件。语音输入使用企微提供的转写文本。</span></p>
+              <p class="note"><span lang="en">Live account testing is still pending for this integration.</span><span lang="zh-CN">此渠道还待真实账号验证。</span></p>
+            </template>
+          </li>
+          <li>
+            <button type="button" aria-haspopup="dialog" data-app="line">
+              <img src="images/line.svg" alt="" width="30" height="30">LINE
+            </button>
+            <template id="line">
+              <h2 id="app-title"><img src="images/line.svg" alt="" width="38" height="38"><span lang="en">LINE</span><span lang="zh-CN">LINE</span></h2>
+              <p><span lang="en">Connect a Messaging API channel with a public HTTPS webhook. Long replies arrive in parts. Image and audio replies require a media publisher.</span><span lang="zh-CN">通过公网 HTTPS Webhook 接入 Messaging API 渠道。长文本会分段发送。回发图片和音频需另外配置媒体发布服务。</span></p>
+              <p class="note"><span lang="en">Live account testing is still pending for this integration.</span><span lang="zh-CN">此渠道还待真实账号验证。</span></p>
+            </template>
+          </li>
+        </ul>
+      </section>
+      <section id="features" class="wrap showcase" aria-labelledby="features-title">
+        <div class="sidebar">
+          <p class="eyebrow"><span lang="en">Local dashboard</span><span lang="zh-CN">本地管理台</span></p>
+          <h2 id="features-title"><span lang="en">All your connections in one place.</span><span lang="zh-CN">所有连接，<wbr>一处管理</span></h2>
+          <div class="tabs" aria-label="Dashboard previews" data-zh-label="管理台预览">
+            <button id="tab-overview" type="button" aria-controls="view-overview"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-apps"/></svg><span lang="en">Overview</span><span lang="zh-CN">总览</span><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-right"/></svg></button>
+            <button id="tab-setup" type="button" aria-controls="view-setup"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-pair"/></svg><span lang="en">Pairing</span><span lang="zh-CN">接入</span><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-right"/></svg></button>
+            <button id="tab-settings" type="button" aria-controls="view-settings"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-settings"/></svg><span lang="en">Settings</span><span lang="zh-CN">设置</span><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-right"/></svg></button>
+            <button id="tab-reminders" type="button" aria-controls="view-reminders"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-alarm"/></svg><span lang="en">Reminders</span><span lang="zh-CN">提醒</span><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-right"/></svg></button>
+          </div>
+        </div>
+        <div class="screens">
+          <div id="view-overview" class="view" aria-labelledby="tab-overview">
+            <h3><span lang="en">Overview</span><span lang="zh-CN">总览</span></h3>
+            <p><span lang="en">See which apps are connected and which still need pairing or an event subscription from your dot.</span><span lang="zh-CN">一起查看账号绑定、网关和事件订阅状态，快速找到还没连通的那一步。</span></p>
+            <a href="images/overview-en.webp" data-zh-href="images/overview-zh.webp" class="screenshot" aria-label="Enlarge overview preview" data-zh-label="放大总览预览">
+              <img src="images/overview-en.webp" data-zh-src="images/overview-zh.webp" width="2178" height="1403" alt="Overview with eight apps and connection status for each" data-zh-alt="八个应用的渠道总览及各自的连接状态" loading="lazy">
+              <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-zoom"/></svg>
+            </a>
+          </div>
+          <div id="view-setup" class="view" aria-labelledby="tab-setup">
+            <h3><span lang="en">Pairing</span><span lang="zh-CN">接入</span></h3>
+            <p><span lang="en">Follow the steps for your app, from setting up a bot to verifying a reply from the dot you already use.</span><span lang="zh-CN">跟着接入引导准备机器人、绑定本人账号，再从原来的 dot 订阅消息，确认私聊能收到回复。</span></p>
+            <a href="images/setup-en.webp" data-zh-href="images/setup-zh.webp" class="screenshot" aria-label="Enlarge pairing preview" data-zh-label="放大接入预览">
+              <img src="images/setup-en.webp" data-zh-src="images/setup-zh.webp" width="2178" height="1403" alt="Lark setup checklist with app, account binding and subscription steps" data-zh-alt="飞书接入引导中的应用、账号绑定和订阅检查步骤" loading="lazy">
+              <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-zoom"/></svg>
+            </a>
+          </div>
+          <div id="view-settings" class="view" aria-labelledby="tab-settings">
+            <h3><span lang="en">Settings</span><span lang="zh-CN">设置</span></h3>
+            <p><span lang="en">Choose which apps to run. Check the configuration offline, then apply it at the next restart.</span><span lang="zh-CN">选好要启用的应用，先离线检查配置。下次重启服务时生效，保存时不会打断对话。</span></p>
+            <a href="images/settings-en.webp" data-zh-href="images/settings-zh.webp" class="screenshot" aria-label="Enlarge settings preview" data-zh-label="放大设置预览">
+              <img src="images/settings-en.webp" data-zh-src="images/settings-zh.webp" width="2178" height="1403" alt="Settings showing the apps selected for the next start" data-zh-alt="运行设置中勾选下次启动的渠道并检查配置" loading="lazy">
+              <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-zoom"/></svg>
+            </a>
+          </div>
+          <div id="view-reminders" class="view" aria-labelledby="tab-reminders">
+            <h3><span lang="en">Reminders</span><span lang="zh-CN">提醒</span></h3>
+            <p><span lang="en">Schedule a fixed message for your own private chat. Choose the time zone and repeat schedule after enabling proactive sends.</span><span lang="zh-CN">为需要的渠道开启主动发送后，选好时区和重复方式，让固定文字提醒按时发到本人的私聊。</span></p>
+            <a href="images/reminders-en.webp" data-zh-href="images/reminders-zh.webp" class="screenshot" aria-label="Enlarge reminders preview" data-zh-label="放大提醒预览">
+              <img src="images/reminders-en.webp" data-zh-src="images/reminders-zh.webp" width="2178" height="1403" alt="Reminder editor with message, first run time, time zone and repeat schedule" data-zh-alt="新建提醒时设置内容、首次时间、时区和重复方式" loading="lazy">
+              <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-zoom"/></svg>
+            </a>
+          </div>
+          <div class="caption"><span lang="en">Chinese demo translated into English</span><span lang="zh-CN">本地演示数据 · 点击截图可放大</span>
+            <a href="https://github.com/Arcueid77/dot-bridge/blob/main/docs/management.en.md" data-zh-href="https://github.com/Arcueid77/dot-bridge/blob/main/docs/management.md"><span lang="en">Dashboard guide</span><span lang="zh-CN">管理台指南</span><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-out"/></svg></a>
+          </div>
+        </div>
+      </section>
+      <section id="start" aria-labelledby="start-title">
+        <div class="wrap split">
+          <div>
+            <p class="eyebrow"><span lang="en">Quick start</span><span lang="zh-CN">快速开始</span></p>
+            <h2 id="start-title"><span lang="en">Start with one chat.</span><span lang="zh-CN">从一个私聊开始</span></h2>
+            <p><span lang="en">You’ll need access to ChatGPT dot and Secure MCP Tunnel, plus a computer or VPS that stays on.</span><span lang="zh-CN">准备一个能使用 ChatGPT dot 和 Secure MCP Tunnel 的账号，以及一台常开的电脑或 VPS。</span></p>
+            <a class="guide" href="https://github.com/Arcueid77/dot-bridge/blob/main/docs/getting-started.en.md" data-zh-href="https://github.com/Arcueid77/dot-bridge/blob/main/docs/getting-started.md"><span lang="en">Read the setup guide</span><span lang="zh-CN">阅读完整接入指南</span><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-out"/></svg></a>
+          </div>
+          <ol class="steps">
+            <li>
+              <h3><span lang="en">Get the source code</span><span lang="zh-CN">下载并解压源码</span></h3>
+              <p><a href="https://github.com/Arcueid77/dot-bridge/releases/latest"><span lang="en">Get the latest release</span><span lang="zh-CN">打开最新正式版</span><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-out"/></svg></a><span lang="en"> and choose Source code (zip). Open a terminal in the extracted folder.</span><span lang="zh-CN">，选择 Source code (zip)。解压后，在包含 package.json 的目录中打开终端。</span></p>
+            </li>
+            <li>
+              <h3><span lang="en">Prepare your bridge</span><span lang="zh-CN">初始化消息桥</span></h3>
+              <div class="install" aria-label="Installation method" data-zh-label="安装方式">
+                <button id="tab-node" type="button" aria-controls="method-node">Node.js</button>
+                <button id="tab-compose" type="button" aria-controls="method-compose">Docker Compose</button>
+              </div>
+              <div id="method-node" class="method" aria-labelledby="tab-node">
+                <h4>Node.js</h4>
+                <p><span lang="en">Install Node.js 24.15 or later in the 24.x series and OpenSSL. On Windows, set DOT_BRIDGE_PYTHON to your Python 3 executable.</span><span lang="zh-CN">安装 Node.js 24.x（至少 24.15）和 OpenSSL。Windows 还需将 DOT_BRIDGE_PYTHON 指向 Python 3 解释器。</span></p>
+                <pre><code>npm ci --omit=dev --ignore-scripts --no-audit --no-fund
+npm run bridge -- setup</code></pre>
+              </div>
+              <div id="method-compose" class="method" aria-labelledby="tab-compose">
+                <h4>Docker Compose</h4>
+                <p><span lang="en">On Linux, use the same non-root account as the Tunnel client. This Telegram example uses Docker host networking.</span><span lang="zh-CN">在 Linux 上，使用运行 Tunnel 客户端的同一个非 root 账号。以下以 Telegram 为例，使用 Docker 主机网络。</span></p>
+                <pre><code>export DOT_BRIDGE_UID="$(id -u)" DOT_BRIDGE_GID="$(id -g)"
+export DOT_BRIDGE_DATA_DIR="$HOME/.local/share/dot-bridge"
+install -d -m 0700 "$DOT_BRIDGE_DATA_DIR"
+docker compose run --build --rm dotbridge setup --non-interactive \
+  --data-dir /var/lib/dot-bridge --channels telegram</code></pre>
+              </div>
+              <div class="copy-row js-only">
+                <button type="button" class="copy"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-copy"/></svg><span lang="en">Copy commands</span><span lang="zh-CN">复制命令</span></button>
+                <span role="status" id="copy-result"></span>
+              </div>
+            </li>
+            <li>
+              <h3><span lang="en">Pair and subscribe</span><span lang="zh-CN">完成配对，让 dot 订阅消息</span></h3>
+              <p><span lang="en">Follow the guide to pair your bot, check the configuration and start the bridge. Point the official Tunnel client at the local router. Refresh the plugin in your dot, subscribe to events and send a private message.</span><span lang="zh-CN">按指南绑定本人账号，检查配置并启动消息桥。让官方 Tunnel 客户端连接本地路由器，在原来的 dot 里刷新插件、订阅事件，再发一条私聊消息验证。</span></p>
+            </li>
+          </ol>
+        </div>
+      </section>
+      <section class="wrap split" id="faq" aria-labelledby="faq-title">
+        <div>
+          <p class="eyebrow"><span lang="en">FAQ</span><span lang="zh-CN">使用帮助</span></p>
+          <h2 id="faq-title"><span lang="en">Common questions.</span><span lang="zh-CN">常见问题</span></h2>
+        </div>
+        <div class="questions">
+          <details>
+            <summary><span lang="en">Do I need a new dot or an API bot?</span><span lang="zh-CN">需要新建 dot 或接入模型 API 吗？</span><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-plus"/></svg></summary>
+            <p><span lang="en">Keep your existing ChatGPT dot. DotBridge delivers events and lets that dot read and reply through the official Secure MCP Tunnel. Creating a Tunnel requires Tunnels Read + Manage. Running it requires Read + Use. Your workspace must allow personal MCP plugins.</span><span lang="zh-CN">继续使用你已有的 ChatGPT dot 即可。DotBridge 投递消息事件，让这个 dot 通过官方 Secure MCP Tunnel 读取和回复。创建 Tunnel 需要 Tunnels Read 和 Manage，运行需要 Read 和 Use。工作区还需允许添加个人 MCP 插件。</span></p>
+          </details>
+          <details>
+            <summary><span lang="en">Which apps have been tested with real accounts?</span><span lang="zh-CN">哪些应用已经验证过真实收发？</span><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-plus"/></svg></summary>
+            <p><span lang="en">Lark, QQ, WeChat, Telegram and Discord have exchanged real messages with dot. DingTalk, WeCom and LINE still need live account testing. File types, voice replies and interactive controls vary by app.</span><span lang="zh-CN">飞书、QQ、微信、Telegram 和 Discord 都有真实消息往返记录。钉钉、企业微信和 LINE 仍待真实账号验证。不同应用支持的文件类型、语音回复和交互控件有所不同。</span> <a href="https://github.com/Arcueid77/dot-bridge/blob/main/docs/channel-experience.en.md" data-zh-href="https://github.com/Arcueid77/dot-bridge/blob/main/docs/channel-experience.md"><span lang="en">Compare channels</span><span lang="zh-CN">对比渠道体验</span></a></p>
+          </details>
+          <details>
+            <summary><span lang="en">Who can talk to my dot?</span><span lang="zh-CN">谁能通过消息桥和我的 dot 聊天？</span><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-plus"/></svg></summary>
+            <p><span lang="en">By default, only your paired private chat is enabled. Keep Tunnel use restricted to your account. On supported apps, you can opt in to specific groups and choose who can trigger a reply. Each reply goes back to the conversation it came from.</span><span lang="zh-CN">默认只接入本人绑定的私聊。请将 Tunnel 的使用权限限定给自己。支持群聊的应用可以单独指定群和允许触发回复的成员。回复会发回消息所在的会话。</span></p>
+          </details>
+          <details>
+            <summary><span lang="en">Where do my messages and keys go?</span><span lang="zh-CN">消息和密钥保存在哪里？</span><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-plus"/></svg></summary>
+            <p><span lang="en">Keys and databases live on your host. Messages pass through your chat provider and the content your dot reads reaches ChatGPT. The dashboard and MCP endpoints listen locally. LINE also needs a public HTTPS webhook.</span><span lang="zh-CN">密钥和数据库保存在你自己的主机上。消息会经过对应的聊天平台，dot 读取的内容会发送给 ChatGPT。管理台和 MCP 端口只在本机监听。接入 LINE 还需要一个公网 HTTPS 回调地址。</span></p>
+          </details>
+          <details>
+            <summary><span lang="en">Can I use a computer at home?</span><span lang="zh-CN">一定要租 VPS 吗？</span><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-plus"/></svg></summary>
+            <p><span lang="en">An always-on computer works too. Linux supports foreground mode, systemd and Docker Compose. On Windows, run in the foreground with Python 3 configured. macOS is unverified and we welcome reports from Mac users. When the host sleeps, the bridge goes offline.</span><span lang="zh-CN">家里常开的电脑也可以。Linux 可用前台运行、systemd 或 Docker Compose。Windows 配好 Python 3 后可以前台运行。macOS 尚未验证，欢迎试用并反馈。主机休眠期间，消息桥会离线。</span></p>
+          </details>
+          <details>
+            <summary><span lang="en">How do I update or uninstall it?</span><span lang="zh-CN">如何升级或卸载？</span><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-plus"/></svg></summary>
+            <p><span lang="en">For regular use, pick the latest stable release. Pre-releases and main may include experimental changes. Stop the bridge and back up the complete private data directory before upgrading. Keep the keys and databases together. To uninstall, cancel the subscriptions, stop the services and remove the code. Retain private backups until you’re sure you no longer need them.</span><span lang="zh-CN">日常使用建议选最新正式版。预发布版和 main 分支可能包含试验性改动。升级前停服，完整备份私有数据目录，让密钥和数据库一起保留。卸载时先取消对应的订阅，停止服务，再移除程序。私有备份请保留到确认无需恢复时。</span> <a href="https://github.com/Arcueid77/dot-bridge/blob/main/docs/operations.en.md" data-zh-href="https://github.com/Arcueid77/dot-bridge/blob/main/docs/operations.md"><span lang="en">Operations guide</span><span lang="zh-CN">运维手册</span></a></p>
+          </details>
+        </div>
+      </section>
+    </main>
+    <footer>
+      <div class="wrap">
+        <a class="brand" href="#top"><img width="48" height="41" src="images/bridge.svg" alt="">DotBridge</a>
+        <nav aria-label="Footer" data-zh-label="页脚导航">
+          <a href="https://github.com/Arcueid77/dot-bridge">GitHub</a>
+          <a href="https://github.com/Arcueid77/dot-bridge/blob/main/README.en.md" data-zh-href="https://github.com/Arcueid77/dot-bridge/blob/main/README.md"><span lang="en">Documentation</span><span lang="zh-CN">使用文档</span></a>
+          <a href="https://github.com/Arcueid77/dot-bridge/releases"><span lang="en">Releases</span><span lang="zh-CN">更新记录</span></a>
+          <a href="https://github.com/Arcueid77/dot-bridge/issues"><span lang="en">Feedback</span><span lang="zh-CN">问题反馈</span></a>
+          <a href="https://github.com/Arcueid77/dot-bridge/blob/main/LICENSE"><span lang="en">MIT License</span><span lang="zh-CN">MIT 许可证</span></a>
+        </nav>
+        <a href="#top" class="to-top"><span lang="en">Back to top</span><span lang="zh-CN">返回顶部</span><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-up"/></svg></a>
+        <div class="credits"><a href="https://github.com/Arcueid77">Arcueid77</a> · <a href="images/credits.txt"><span lang="en">Credits</span><span lang="zh-CN">素材署名</span></a></div>
+      </div>
+    </footer>
+    <dialog id="app" aria-labelledby="app-title">
+      <button type="button" class="close" aria-label="Close" data-zh-label="关闭"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-close"/></svg></button>
+      <div id="details"></div>
+      <a href="https://github.com/Arcueid77/dot-bridge/blob/main/docs/channel-experience.en.md" data-zh-href="https://github.com/Arcueid77/dot-bridge/blob/main/docs/channel-experience.md"><span lang="en">Compare channels</span><span lang="zh-CN">对比各渠道功能</span><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-out"/></svg></a>
+    </dialog>
+    <dialog id="viewer" aria-label="Dashboard preview" data-zh-label="管理台大图预览">
+      <div class="viewer-tools">
+        <button type="button" id="previous" aria-label="Previous screenshot" data-zh-label="上一张"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-right"/></svg></button>
+        <span id="slide" aria-live="polite"></span>
+        <button type="button" id="next" aria-label="Next screenshot" data-zh-label="下一张"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-right"/></svg></button>
+        <button type="button" id="smaller" aria-label="Zoom out" data-zh-label="缩小"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-minus"/></svg></button>
+        <button type="button" id="larger" aria-label="Zoom in" data-zh-label="放大"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-plus"/></svg></button>
+        <button type="button" class="close" aria-label="Close preview" data-zh-label="关闭预览" autofocus><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-close"/></svg></button>
+      </div>
+      <div class="viewport" tabindex="0"><img alt=""></div>
+    </dialog>
+</body>
+</html>

@@ -1,0 +1,18 @@
+DotBridge website assets
+
+Strait illustration created for DotBridge with OpenAI ImageGen.
+The bridge mark, UI symbols and simplified Lark mark were drawn for this site.
+The management screenshots use DotBridge's local demo mode. The English
+screenshots are annotated translations of that same Chinese interface.
+
+GitHub, QQ, WeChat, Telegram, Discord and LINE icons from Simple Icons.
+https://github.com/simple-icons/simple-icons  (CC0-1.0)
+DingTalk and WeCom icons from Ant Design Icons, via Iconify.
+https://github.com/ant-design/ant-design-icons  (MIT, see ant-icons-license.txt)
+App marks identify supported integrations. Trademarks belong to their owners.
+
+DM Sans and Fraunces from Fontsource. Noto Serif SC from Google Fonts,
+subset for the display headline. See the SIL Open Font Licenses in ../fonts/.
+https://fontsource.org/fonts/dm-sans
+https://fontsource.org/fonts/fraunces
+https://github.com/google/fonts/tree/main/ofl/notoserifsc
