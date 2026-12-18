@@ -42,6 +42,8 @@
     const query = new URLSearchParams(location.search).get('lang')
     const language = [query, preferred].find(value => value === 'zh' || value === 'en')
     document.documentElement.lang = (language || browserLanguage()) === 'zh' ? 'zh-CN' : 'en'
+    // Use the compact navigation on the first paint, before site.js arrives.
+    document.documentElement.classList.remove('no-js')
   </script>
   <link rel="preload" as="font" href="fonts/dm-sans-normal.woff2" type="font/woff2" crossorigin>
   <link rel="preload" as="font" href="fonts/fraunces-italic.woff2" type="font/woff2" crossorigin>
@@ -346,7 +348,7 @@ docker compose run --build --rm dotbridge setup --non-interactive \
         <button type="button" id="larger" aria-label="Zoom in" data-zh-label="放大"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-plus"/></svg></button>
         <button type="button" class="close" aria-label="Close preview" data-zh-label="关闭预览" autofocus><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-close"/></svg></button>
       </div>
-      <div class="viewport" tabindex="0"><img alt=""></div>
+      <div class="viewport" tabindex="0"><img width="2178" height="1403" alt=""></div>
     </dialog>
 </body>
 </html>

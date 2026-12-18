@@ -136,7 +136,6 @@ function makeTabs(selector, vertical = false) {
 const gallery = makeTabs('.tabs', true)
 makeTabs('.install')
 renderLanguage(language || 'auto')
-root.classList.remove('no-js')
 
 let copiedTimer
 one('.copy').addEventListener('click', async () => {
