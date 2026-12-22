@@ -231,6 +231,82 @@
           "fixture"
         ]
       }
+    },
+    "0.11.0": {
+      "changes": {
+        "zh": [
+          "八个渠道沿用原附件读取工具。文档支持按 UTF-16 位置续读，PDF 可指定页码和页数，Office 可指定可提取文字的部件。普通读取保留原附件，分段只传回文字和元数据。",
+          "七个可读取音频的渠道支持按毫秒选择本地转写片段。企微继续读取平台提供的文字转写。长转写可先续读文字再进入下一时段。QQ 和微信只解码请求所需的 SILK 片段及短暂预热帧。",
+          "升级后刷新原 Tunnel 插件目录，检查附件工具的输入参数和输出中的 `next`。每次读取继续验证原消息授权，沿用已有文件大小、回复期限和发送限制。"
+        ],
+        "en": [
+          "All eight channels keep their attachment readers. Resume text by UTF-16 position, select PDF pages or read supported Office parts. Ordinary reads retain the original attachment. Range calls return text and metadata only.",
+          "Seven channels with raw audio support can select transcription windows by millisecond. WeCom continues to supply transcript text. Long transcripts resume within a segment before moving to the next one. QQ and Weixin decode the requested SILK frames with a short warm-up.",
+          "Refresh the existing Tunnel plugin after upgrading and check the attachment tool inputs and `next` output. Each read rechecks source access. Existing size, reply deadline and outbound limits still apply."
+        ]
+      },
+      "observations": {
+        "zh": [
+          "合成文档测试使用 pypdf 和 Office XML。音频切片使用 FFmpeg 和 SILK 编解码，转写返回值使用模拟数据。",
+          "此前 QQ、飞书、微信、Telegram 和 Discord 有真实对话记录。0.10.3 在 Linux VPS 有 QQ 私聊图片和 PDF 的收发记录。",
+          "0.11.0 的实际语音识别、真实账号分段续读和 VPS 升级待验证。钉钉、企业微信和 LINE 真实账号仍待验证。"
+        ],
+        "en": [
+          "Synthetic document checks used pypdf and Office XML. Audio window checks used FFmpeg and SILK codecs with simulated transcription output.",
+          "Earlier real conversations covered QQ, Lark, Weixin, Telegram and Discord. Version 0.10.3 also handled a QQ image and PDF in private chat on a Linux VPS.",
+          "Real speech recognition, live continuation and a VPS upgrade for 0.11.0 await verification. Real accounts for DingTalk, WeCom and LINE remain pending."
+        ]
+      },
+      "channels": {
+        "lark": [
+          "fixture",
+          "fixture",
+          "fixture",
+          "fixture"
+        ],
+        "qq": [
+          "fixture",
+          "fixture",
+          "fixture",
+          "fixture"
+        ],
+        "weixin": [
+          "fixture",
+          "fixture",
+          "fixture",
+          "fixture"
+        ],
+        "telegram": [
+          "fixture",
+          "fixture",
+          "fixture",
+          "fixture"
+        ],
+        "discord": [
+          "fixture",
+          "fixture",
+          "fixture",
+          "fixture"
+        ],
+        "dingtalk": [
+          "fixture",
+          "pending",
+          "fixture",
+          "fixture"
+        ],
+        "wecom": [
+          "fixture",
+          "pending",
+          "fixture",
+          "fixture"
+        ],
+        "line": [
+          "fixture",
+          "fixture",
+          "fixture",
+          "fixture"
+        ]
+      }
     }
   }
 }

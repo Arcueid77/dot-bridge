@@ -106,6 +106,14 @@ Media and group capabilities follow channel policy and dot capabilities. Officia
 Before returning to core 0.11 or earlier, pause or finish weekday and interval schedules, settle accepted choices and in-progress uploads, then switch to the saved compatible code and service configuration. Preserve the current databases, storage keys and delivery outcomes. Old database snapshots omit messages received since that snapshot.
 
 
+## Reading attachment segments
+
+After upgrading the channels and router, refresh the existing Tunnel plugin catalog. Check for `page` and `text_offset` in the existing `get_<channel>_attachment` inputs and `next` in its output. Channels that read source audio also expose `start_ms`. The tool count can stay the same. Keep the original subscriptions. See [examples](channel-experience.en.md).
+
+- Passive text supports UTF-8 and BOM-marked UTF-16. PDF and supported Office documents require the protected Linux Python 3 runtime, `prlimit` and `DOT_BRIDGE_AUDIO_GUARD`. Run `/usr/bin/python3 -I -B -c "import pypdf"` to check PDF support. The parser reads embedded text.
+- Timed transcription requires FFmpeg, `prlimit` and `flock` on Linux. Set `DOT_BRIDGE_AUDIO_TRANSCRIPTION=local-whisper` with the existing `DOT_BRIDGE_WHISPER_BINARY`, `DOT_BRIDGE_WHISPER_MODEL`, `DOT_BRIDGE_AUDIO_GUARD` and private `BRIDGE_LOCK_DIRECTORY`. Keep runtime files, the model, guard, document script and parent directories root-owned without group or world write access. Avoid links. The service account owns the private lock directory.
+- Start with a 10–15 second segment on an authorized message. For `unsupported`, look for another window and check for silence, missing dependencies, permissions, transcription lock contention and timeouts. Recognition can split words across windows. Reread critical passages by time if needed.
+
 ## Local speech and catalog reconciliation
 
 On Linux, install espeak-ng, ffmpeg and util-linux from the distribution's official source. Reuse the protected audio guard and `BRIDGE_LOCK_DIRECTORY`. Set `DOT_BRIDGE_SPEECH_SYNTHESIS=local-espeak` for selected channels and optionally `DOT_BRIDGE_SPEECH_VOICE=zh`. Restart the relevant backend and inspect `check_<channel>_speech`. Native Discord voice additionally uses `DISCORD_NATIVE_VOICE=enabled`.

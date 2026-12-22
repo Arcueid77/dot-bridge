@@ -161,6 +161,14 @@ node bin/dotbridge.js doctor --config /var/lib/dot-bridge/bridge.json
 降级到 core 0.11 或更早版本前，先暂停或结束工作日、间隔提醒，并处理已经接收的选项和正在上传的附件。旧版缺少这些入口。保留当前数据库、存储密钥和发送结果，切回已保存的兼容发行目录及服务配置。恢复旧快照会丢失升级后收到的消息。
 
 
+## 附件分段读取
+
+升级渠道和聚合器后，刷新原 Tunnel 插件的工具目录。在已有的 `get_<渠道>_attachment` 输入中检查 `page`、`text_offset`，在输出中检查 `next`。支持读取原始音频的渠道还应显示 `start_ms`。工具总数可以保持不变。沿用原消息订阅。[使用示例](channel-experience.md)
+
+- 被动纯文本支持 UTF-8 和带 BOM 的 UTF-16。PDF 和受支持的 Office 文件需要 Linux 受保护的 Python 3、`prlimit` 和 `DOT_BRIDGE_AUDIO_GUARD`。用 `/usr/bin/python3 -I -B -c "import pypdf"` 检查 PDF 依赖。解析器只提取现有文本。
+- 按时间读取录音需要 Linux 上的 FFmpeg、`prlimit` 和 `flock`。设置 `DOT_BRIDGE_AUDIO_TRANSCRIPTION=local-whisper`，使用现有的 `DOT_BRIDGE_WHISPER_BINARY`、`DOT_BRIDGE_WHISPER_MODEL`、`DOT_BRIDGE_AUDIO_GUARD` 和私有的 `BRIDGE_LOCK_DIRECTORY`。程序、模型、保护库和文档脚本及其上级目录由 root 持有，禁止组和其他用户写入，避免链接。运行用户仍使用自己的私有锁目录。
+- 在有效的原消息上先试 10 到 15 秒的片段。返回 `unsupported` 时先看是否有下一段，再检查静音、依赖、文件权限、转写锁和超时。识别可能在分段处断句，重要内容可以按指定时间重读。
+
 ## 本地语音与目录核对
 
 Linux 主机可安装发行版官方源中的 espeak-ng、ffmpeg、util-linux，并复用原受保护音频 guard 和 `BRIDGE_LOCK_DIRECTORY`。需要语音的渠道环境中设置 `DOT_BRIDGE_SPEECH_SYNTHESIS=local-espeak`，可用 `DOT_BRIDGE_SPEECH_VOICE=zh` 选择本地声音。修改后按原流程重启对应后端，用 `check_<channel>_speech` 核对真实准备状态。Discord 原生语音另需 `DISCORD_NATIVE_VOICE=enabled`。

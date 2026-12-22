@@ -22,6 +22,18 @@ Telegram combines an album into one input and retains its captions. Received att
 
 Your original dot can upload a generated report or image and send it to the original conversation. Its tool environment must be able to read that generated file programmatically and call the upload tools. Chunks are checked for size and SHA-256 before a separate final-send operation. Original files are limited to 5 MiB and provider format rules still apply.
 
+## Reading long documents and voice messages
+
+Try “Continue from page 31 of the PDF and summarize the conclusions” or “Start two minutes into the recording and list the action items in 15-second segments.” Attach the file or recording while the source message is still accessible.
+
+dot uses the same `get_<channel>_attachment` tool. An ordinary call still includes the original attachment. Pass the fields of `next` alongside the original `message_id` and `attachment_index` to request just the next text segment and attachment metadata. Every read checks the original authorization again. Resend the source if access expires.
+
+- `text_offset` counts UTF-16 units from zero. Set `text_limit` to 2–12,000 per call. Use the returned position to avoid splitting emoji.
+- PDF pages start at one. An explicit `page` selects one page by default. Set `page_count` to 1–30. Office files count supported internal text parts, which can differ from printed pages. Image-only scans need separate OCR.
+- QQ, Lark, Weixin, Telegram, Discord, DingTalk and LINE can read time windows when source audio is available. WeCom delivers its own transcript as message text.
+- `start_ms` and `duration_ms` select a voice segment. The default is 15 seconds and the accepted range is 1–120 seconds. QQ and Weixin decode up to 100 seconds per SILK window. For a long recording, try `start_ms=0` if a full read fails. A silent segment can still include `next`.
+- See [Operations](operations.en.md) for document extraction and local speech recognition. A QQ reference transcript can be read by character. Timed transcription requires local speech recognition. Reading another segment keeps the original message deadline.
+
 ## Reminders
 
 Reminders support once, daily, weekly, Monday through Friday, and fixed intervals of at least five minutes. Recurring reminders require an end date.

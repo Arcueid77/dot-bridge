@@ -163,3 +163,9 @@ Update [acceptance.json](acceptance.json) when a build gains fixture, readiness 
 QQ 0.10.3 covers file-only and image-only events, mixed voice and file attachments, and authenticated MCP reads with simulated downloads. Telegram and Discord 0.8.3 normalize MIME types in message metadata and download responses before core validation. The regressions include Telegram metadata saved before the upgrade and refreshed Discord attachment URLs. Core remains at 0.14.2. Real-account media checks for this patch are pending.
 
 QQ 0.10.3 使用模拟下载验证纯文件、纯图片、语音与文件混合消息以及鉴权后的 MCP 读取。Telegram 和 Discord 0.8.3 在交给 core 校验前统一消息元数据和下载响应中的 MIME 格式。回归用例包含升级前保存的 Telegram 元数据和刷新地址后的 Discord 附件。core 保持 0.14.2。本补丁的真实账号媒体收发仍待验证。
+
+### 0.11.0 · Attachment ranges / 附件分段读取
+
+Core 0.15.0 adds text-only continuation to the existing attachment tools. The packaged adapter tests cover document ranges on all eight channels and voice windows on seven. WeCom supplies a transcript as message text. Test PDF continuation with pypdf available in the isolated interpreter selected by `DOT_BRIDGE_TEST_PYTHON`. The synthetic voice tests exercise timing and transcript boundaries with an injected recognition result. Validate live recognition separately.
+
+Core 0.15.0 在已有附件工具中增加了文字续读。整合包测试覆盖八个渠道的文档分段和七个渠道的音频分段，企微仍从消息正文读取平台转写。运行 PDF 续读测试时，确保 `DOT_BRIDGE_TEST_PYTHON` 指向的解释器能在隔离模式导入 pypdf。合成语音测试通过模拟识别结果核对切片时间和文本边界，真实语音识别另行验证。

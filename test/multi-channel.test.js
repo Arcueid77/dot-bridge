@@ -13,6 +13,57 @@ import {createUpstreamClient} from '@dot-bridge/core/router/upstream.js';
 import {beforeFixtureCleanup,privateMkdirSync} from '@dot-bridge/core/platform/test-fixtures.js';
 
 const newIds=['dingtalk','wecom','weixin','discord','telegram','line'];
+test('all packaged attachment readers expose bounded continuation without new authority',()=>{
+ const timed=['start_ms','duration_ms'];
+ assert.equal(channelIds.length,8);
+ for(const id of channelIds){
+  const {adapter}=components[id],name='get_'+id+'_attachment';
+  const tool=adapter.liveTools.find(item=>item.name===name);
+  assert.ok(tool,id);
+  const input=tool.inputSchema,output=tool.outputSchema;
+  const audio=id!=='wecom';
+  const fields=['text_offset','text_limit','page','page_count',...(audio?timed:[])];
+  if(!audio)assert.doesNotMatch(tool.description,/start_ms/);
+  assert.deepEqual([...input.required].sort(),['attachment_index','message_id'],id);
+  assert.deepEqual(Object.keys(input.properties).sort(),[...input.required,...fields].sort(),id);
+  assert.equal(input.additionalProperties,false);assert.equal(output.properties.next.additionalProperties,false);
+  for(const field of fields)assert.deepEqual(input.properties[field],output.properties.next.properties[field],id);
+  const source={message_id:'synthetic-source',attachment_index:0};
+  const time={start_ms:121000,duration_ms:15000,text_limit:500};
+  if(!audio)assert.throws(()=>adapter.validateToolArguments(name,{...source,...time},true));
+  for(const window of [{},{page:31,text_offset:12000,page_count:3},...(audio?[time]:[])]){
+   adapter.validateToolArguments(name,{...source,...window},true);
+  }
+  for(const window of [{page:1,start_ms:1},{duration_ms:120001},{text_offset:-1},{page_count:31},{text_limit:12001},{url:'https://example.invalid/'}]){
+   assert.throws(()=>adapter.validateToolArguments(name,{...source,...window},true),undefined,id);
+  }
+ }
+});
+
+test('packaged readers project only the bound document or voice segment and reject altered cursors',()=>{
+ for(const id of channelIds){
+  const {adapter}=components[id],name='get_'+id+'_attachment';
+  const schema=adapter.liveTools.find(tool=>tool.name===name).outputSchema.properties;
+  const source={message_id:'synthetic-source',attachment_index:1};
+  for(const kind of id==='wecom'?['file']:['audio','file']){
+   const audio=kind==='audio';
+   const args={...source,...(audio?{start_ms:30000,duration_ms:15000}:{page:31,text_offset:100})};
+   const call={name,arguments:args};
+   const value={...source,[schema.kind?'kind':'type']:kind,...(schema.name?{name:audio?'clip.wav':'sample.pdf'}:{}),
+    mime_type:audio?'audio/wav':'application/octet-stream',size:1024,extracted_text:'part',extraction_status:'truncated',
+    next:audio?{start_ms:45000,duration_ms:15000}:{page:31,text_offset:104}};
+   const reply=v=>({structuredContent:v,isError:false,content:[{type:'text',text:JSON.stringify(v)}]});
+   assert.deepEqual(adapter.projectToolResult(call,reply(value),true),value,id);
+   for(const invalid of [{...value,attachment_index:0},{...value,next:{...value.next,url:'forged'}},
+    {...value,next:audio?{start_ms:30000}:{page:31,text_offset:100}}]){
+    assert.throws(()=>adapter.projectToolResult(call,reply(invalid),true),undefined,id);
+   }
+   const extra=reply(value);extra.content.push({type:'text',text:'untrusted'});
+   assert.throws(()=>adapter.projectToolResult(call,extra,true),undefined,id);
+  }
+ }
+});
+
 test('all eight packaged live adapters support bound source attachment replies without routing inputs',()=>{
  for(const id of ['lark','qq','dingtalk','wecom','weixin','discord','telegram','line']){
   const tool=components[id].adapter.liveTools.find(item=>item.name===`reply_${id}_attachment`);
