@@ -5,73 +5,73 @@
       "package": "@dot-bridge/core",
       "version": "0.15.0",
       "repository": "https://github.com/Arcueid77/dot-bridge-core",
-      "revision": "5a6543a23682af219426131c5b6d5892a3ed355b",
+      "revision": "d9c8701f9009ecda6df7c5d9c4d66843436ca5f2",
       "artifact": "vendor/dot-bridge-core-0.15.0.tgz",
-      "sha256": "93f568b67ac90795231e719559c7eab38e4630141adeb256c87bc58277ff6166"
+      "sha256": "2cada5d270d61261b9d42d525e0ca1bf21722edd00b679bdb813cf203a3efbe6"
     },
     "lark": {
       "package": "dot-lark-bridge",
       "version": "0.9.0",
       "repository": "https://github.com/Arcueid77/dot-lark-bridge",
-      "revision": "4eb50e6b05fd692653034277140fa554011fee28",
+      "revision": "cea33610ca0ca9b0a5eb3b2d0a0781c1a569f3af",
       "artifact": "vendor/dot-lark-bridge-0.9.0.tgz",
-      "sha256": "6df34059ea51bb792002706d2c0bc24c879421e8e4595c7b17752f9833da1285"
+      "sha256": "3d3fc8c6cf5a9594eff209a03cefee41701e6134bd8e8c3c35462e848ec33484"
     },
     "qq": {
       "package": "dot-qq-bridge",
       "version": "0.11.0",
       "repository": "https://github.com/Arcueid77/dot-qq-bridge",
-      "revision": "1c8aeefacfd61d7d3683a52d538d76c293927f22",
+      "revision": "7fec6f3fee7fbe4372931b1c187b700e5cdf8eee",
       "artifact": "vendor/dot-qq-bridge-0.11.0.tgz",
-      "sha256": "58db4de7206be5320cf5e24c527617635b97ab08bd6e2fe3c3ccda9042dbe6e0"
+      "sha256": "d2794d3f2d656bebc5c2f25799190685b87ba79ccd9db4e4285283610850ec2e"
     },
     "dingtalk": {
       "package": "dot-dingtalk-bridge",
       "version": "0.8.0",
       "repository": "https://github.com/Arcueid77/dot-dingtalk-bridge",
-      "revision": "65b64b5043f5fd1943a4f72dbd7db379b82c8e90",
+      "revision": "1423affbc651f0a2ba0a8c3040f8de27d2bff83c",
       "artifact": "vendor/dot-dingtalk-bridge-0.8.0.tgz",
-      "sha256": "6f93784e7971f80fa75f17a7e231dbbb413961b8509d6bf9e988b169729e8ab7"
+      "sha256": "294050e04b507a9454e7a45b57c5fa9b77bcc2f5c20e03b75fdbce9617467814"
     },
     "wecom": {
       "package": "dot-wecom-bridge",
       "version": "0.8.0",
       "repository": "https://github.com/Arcueid77/dot-wecom-bridge",
-      "revision": "55228cf9f64d4881077ace881142a0e4cab13e23",
+      "revision": "644535aeac9ab2b4aa049a5271ef9ac357c18233",
       "artifact": "vendor/dot-wecom-bridge-0.8.0.tgz",
-      "sha256": "11aba141ba50f039a06928a3122d3dd009a33861da0dc75376b2d188efea4bf7"
+      "sha256": "743bebcc1571cf2745af3e12cfd976768643f11e7bcd22e38243aa467e4f8ed5"
     },
     "weixin": {
       "package": "dot-weixin-bridge",
       "version": "0.10.0",
       "repository": "https://github.com/Arcueid77/dot-weixin-bridge",
-      "revision": "d5ed3ff0d7a246ddb249b9d7120f5be7eccc9fef",
+      "revision": "2f3455acbf7f6b35f6d927b599be0623cc184d50",
       "artifact": "vendor/dot-weixin-bridge-0.10.0.tgz",
-      "sha256": "02f1b9d4a77a8698e6f68cf3d5b845ea4dd188d7a438b49d1f2b0d66cecd292c"
+      "sha256": "495d36731e6a6e5fe7075f613579a82758957309ba6800182997fe4f39bdd3d1"
     },
     "discord": {
       "package": "dot-discord-bridge",
       "version": "0.9.0",
       "repository": "https://github.com/Arcueid77/dot-discord-bridge",
-      "revision": "2b56c242810c9e5dd4c6b2839fd0129b0047d845",
+      "revision": "e5a3c43e0cf92e91b0b959d285dcfd92ac79830c",
       "artifact": "vendor/dot-discord-bridge-0.9.0.tgz",
-      "sha256": "05760dcf0044dacad30f5ac2ab815ebbd5a44fd55df5290a911876bd93d5b3c1"
+      "sha256": "3d2ea6e3928e467ae1a0cd45f720cd2765851e88def73ef73ffd92d457691dcf"
     },
     "telegram": {
       "package": "dot-telegram-bridge",
       "version": "0.9.0",
       "repository": "https://github.com/Arcueid77/dot-telegram-bridge",
-      "revision": "9dc214a6668ceb8d2b8958bc7ceddb2223cc0b30",
+      "revision": "087055fe38ab71fbbaa06e71aec501e83560cacf",
       "artifact": "vendor/dot-telegram-bridge-0.9.0.tgz",
-      "sha256": "5bc91eedfd41d8d5301f7de5d94a6e2d539bff5ecbef42144ba87f61add0f702"
+      "sha256": "f1ef5e4cafcf56b101cd7ac720aa66f97c6cf8ee5ebab7dc88369db44e3a9458"
     },
     "line": {
       "package": "dot-line-bridge",
       "version": "0.8.0",
       "repository": "https://github.com/Arcueid77/dot-line-bridge",
-      "revision": "89f844e169148156c89a337c56b31dd1f54dbdf2",
+      "revision": "6258590935660e15021f26917c320140038c88c7",
       "artifact": "vendor/dot-line-bridge-0.8.0.tgz",
-      "sha256": "e2aa0cc5d9e1ae123bf9d02023cc64edad5f571aeb515ec77f752faba4d8e1f1"
+      "sha256": "8ca25fe96108363a0756924c98ddbf103e91b8b4c5a6b3bee21738d9d43f2de6"
     }
   }
 }
