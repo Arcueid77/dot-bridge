@@ -154,6 +154,12 @@ core 0.14.1 将本地语音转换失败后的重试绑定到已保存的完整�
 
 ## Versioned release verification / 版本验收
 
-Update [acceptance.json](acceptance.json) when a build gains fixture, readiness or real-account evidence. Generate bilingual GitHub release notes with `npm run --silent release:notes -- --version 0.10.2`. The installation check validates all version, channel and feature entries.
+Update [acceptance.json](acceptance.json) when a build gains fixture, readiness or real-account evidence. Generate bilingual GitHub release notes for the current package with `npm run --silent release:notes`. The installation check validates all version, channel and feature entries.
 
 按版本、渠道和功能登记在同一份验收表。历史账号结果保留在对应版本中。新版本的源码测试、语音准备检查和实际收发分别更新。
+
+### 0.10.3 · Attachment compatibility / 附件兼容性
+
+QQ 0.10.3 covers file-only and image-only events, mixed voice and file attachments, and authenticated MCP reads with simulated downloads. Telegram and Discord 0.8.3 normalize MIME types in message metadata and download responses before core validation. The regressions include Telegram metadata saved before the upgrade and refreshed Discord attachment URLs. Core remains at 0.14.2. Real-account media checks for this patch are pending.
+
+QQ 0.10.3 使用模拟下载验证纯文件、纯图片、语音与文件混合消息以及鉴权后的 MCP 读取。Telegram 和 Discord 0.8.3 在交给 core 校验前统一消息元数据和下载响应中的 MIME 格式。回归用例包含升级前保存的 Telegram 元数据和刷新地址后的 Discord 附件。core 保持 0.14.2。本补丁的真实账号媒体收发仍待验证。

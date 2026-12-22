@@ -153,6 +153,84 @@
           "fixture"
         ]
       }
+    },
+    "0.10.3": {
+      "changes": {
+        "zh": [
+          "QQ 0.10.3 修复了私聊纯文件消息被丢弃、部分图片无法读取的问题（[QQ #2](https://github.com/Arcueid77/dot-qq-bridge/issues/2)）。通用 `file` 标记按 `application/octet-stream` 处理，保留文件名和原始索引。混合消息中的语音和其他附件可分别读取。",
+          "QQ 下载白名单新增 `multimedia.nt.qq.com.cn` 和 `grouptalk.c2c.qq.com` 两个精确主机名。保留 HTTPS、TLS 校验、禁止重定向、大小限制和身份授权。",
+          "Telegram 和 Discord 0.8.3 修复了 MIME 类型含大写字母或参数时的附件识别和读取问题，涵盖 Telegram 已保存的附件与 Discord 刷新地址后的附件。",
+          "从本页下载源码归档，在解压后的项目根目录使用 Node.js 24.15 至 24.x 执行 `npm ci --omit=dev --ignore-scripts --no-audit --no-fund`。详见[安装指南](https://github.com/Arcueid77/dot-bridge/blob/v0.10.3/README.md)。"
+        ],
+        "en": [
+          "QQ 0.10.3 restores file-only private messages and access to affected images ([QQ #2](https://github.com/Arcueid77/dot-qq-bridge/issues/2)). Generic `file` attachments map to `application/octet-stream` and retain their filenames and original indices. Voice and other attachments can be read separately in mixed messages.",
+          "QQ downloads now allow two additional exact hostnames, `multimedia.nt.qq.com.cn` and `grouptalk.c2c.qq.com`. HTTPS, TLS verification, redirect rejection, size limits and authorization remain in place.",
+          "Telegram and Discord 0.8.3 handle mixed-case MIME types and parameters when classifying and reading attachments, including previously saved Telegram metadata and Discord attachments with refreshed URLs.",
+          "Download a source archive below. In the extracted project root, run `npm ci --omit=dev --ignore-scripts --no-audit --no-fund` with Node.js >=24.15 and <25. See the [installation guide](https://github.com/Arcueid77/dot-bridge/blob/v0.10.3/README.en.md)."
+        ]
+      },
+      "observations": {
+        "zh": [
+          "本次附件回归使用合成消息和模拟下载。Linux 和 Windows CI 覆盖安装与测试，Linux 另用 Docker Compose 启动禁用平台收发的服务并验证 MCP 目录鉴权。",
+          "此前 QQ、飞书、微信、Telegram、Discord 均有真实消息往返记录，另有飞书卡片、Telegram 和 Discord 渐进回复、重启后回复及 Linux VPS 运行记录。",
+          "0.10.3 的真实私聊附件和 VPS 升级尚待现场验证。钉钉、企业微信、LINE 的真实账号接入仍待验证。"
+        ],
+        "en": [
+          "The attachment regressions use synthetic messages and mocked downloads. Linux and Windows CI cover installation and tests. Linux also checks authenticated MCP catalog access through Docker Compose with provider transport disabled.",
+          "Earlier builds have real message round trips on QQ, Lark, Weixin, Telegram and Discord, plus Lark cards, progressive Telegram and Discord replies, replies after restart and runs on a Linux VPS.",
+          "Live private-chat attachments and a VPS upgrade remain unverified for 0.10.3. Real-account onboarding for DingTalk, WeCom and LINE is pending."
+        ]
+      },
+      "channels": {
+        "lark": [
+          "fixture",
+          "fixture",
+          "fixture",
+          "fixture"
+        ],
+        "qq": [
+          "fixture",
+          "fixture",
+          "fixture",
+          "fixture"
+        ],
+        "weixin": [
+          "fixture",
+          "fixture",
+          "fixture",
+          "fixture"
+        ],
+        "telegram": [
+          "fixture",
+          "fixture",
+          "fixture",
+          "fixture"
+        ],
+        "discord": [
+          "fixture",
+          "fixture",
+          "fixture",
+          "fixture"
+        ],
+        "dingtalk": [
+          "fixture",
+          "pending",
+          "fixture",
+          "fixture"
+        ],
+        "wecom": [
+          "fixture",
+          "pending",
+          "fixture",
+          "fixture"
+        ],
+        "line": [
+          "fixture",
+          "fixture",
+          "fixture",
+          "fixture"
+        ]
+      }
     }
   }
 }
