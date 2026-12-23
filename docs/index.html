@@ -130,7 +130,7 @@
             </button>
             <template id="qq">
               <h2 id="app-title"><img src="images/qq.svg" alt="" width="38" height="38"><span lang="en">QQ</span><span lang="zh-CN">QQ</span></h2>
-              <p><span lang="en">Pair your private chat with the official QQ bot. See when it’s typing and follow a streaming reply. You can also exchange voice messages and files.</span><span lang="zh-CN">用 QQ 官方机器人绑定本人私聊。你能看到输入提示和逐步更新的回复，还可以发送语音和文件。</span></p>
+              <p><span lang="en">Pair your private chat with the official QQ bot. See when it’s typing and follow a streaming reply. Read a PDF by page or transcribe a voice note in short segments with local processing.</span><span lang="zh-CN">用 QQ 官方机器人绑定本人私聊。看输入提示和逐步更新的回复。启用本地处理后，还能按页读 PDF、分段转写语音。</span></p>
             </template>
           </li>
           <li>
@@ -262,7 +262,7 @@
               </div>
               <div id="method-node" class="method" aria-labelledby="tab-node">
                 <h4>Node.js</h4>
-                <p><span lang="en">Install Node.js 24.15 or later in the 24.x series and OpenSSL. On Windows, set DOT_BRIDGE_PYTHON to your Python 3 executable.</span><span lang="zh-CN">安装 Node.js 24.x（至少 24.15）和 OpenSSL。Windows 还需将 DOT_BRIDGE_PYTHON 指向 Python 3 解释器。</span></p>
+                <p><span lang="en">Install Node.js 24.15 or later in the 24.x series and OpenSSL. On Windows, set DOT_BRIDGE_PYTHON to a Python 3.10+ executable.</span><span lang="zh-CN">安装 Node.js 24.x（至少 24.15）和 OpenSSL。Windows 还需将 DOT_BRIDGE_PYTHON 指向 Python 3.10 或更高版本的解释器。</span></p>
                 <pre><code>npm ci --omit=dev --ignore-scripts --no-audit --no-fund
 npm run bridge -- setup</code></pre>
               </div>
@@ -311,7 +311,7 @@ docker compose run --build --rm dotbridge setup --non-interactive \
           </details>
           <details>
             <summary><span lang="en">Can I use a computer at home?</span><span lang="zh-CN">一定要租 VPS 吗？</span><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-plus"/></svg></summary>
-            <p><span lang="en">An always-on computer works too. Linux supports foreground mode, systemd and Docker Compose. On Windows, run in the foreground with Python 3 configured. macOS is unverified and we welcome reports from Mac users. When the host sleeps, the bridge goes offline.</span><span lang="zh-CN">家里常开的电脑也可以。Linux 可用前台运行、systemd 或 Docker Compose。Windows 配好 Python 3 后可以前台运行。macOS 尚未验证，欢迎试用并反馈。主机休眠期间，消息桥会离线。</span></p>
+            <p><span lang="en">An always-on computer works too. Linux supports foreground mode, systemd and Docker Compose. On Windows, use local NTFS storage and Python 3.10 or newer for foreground operation. macOS is unverified and we welcome reports from Mac users. When the host sleeps, the bridge goes offline.</span><span lang="zh-CN">家里常开的电脑也可以。Linux 可用前台运行、systemd 或 Docker Compose。Windows 使用本机 NTFS 和 Python 3.10 或更高版本可前台运行。macOS 尚未验证，欢迎试用并反馈。主机休眠期间，消息桥会离线。</span></p>
           </details>
           <details>
             <summary><span lang="en">How do I update or uninstall it?</span><span lang="zh-CN">如何升级或卸载？</span><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-plus"/></svg></summary>

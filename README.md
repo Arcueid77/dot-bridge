@@ -4,6 +4,8 @@
 
 [English](README.en.md) · [从零接入教程](docs/getting-started.md) · [聊天体验与交互](docs/channel-experience.md) · [运维与迁移](docs/operations.md) · [1.0 路线图](docs/im-roadmap.md)
 
+下例使用 [v0.11.0](https://github.com/Arcueid77/dot-bridge/releases/tag/v0.11.0)。也可以从[正式版](https://github.com/Arcueid77/dot-bridge/releases/latest)下载标签源码，解压后在项目根目录安装。源码附带锁文件和八个渠道组件，只启动选中的渠道。
+
 ## 快速开始（以 Telegram 为例）
 
 准备可使用 ChatGPT dot 和官方 Secure MCP Tunnel 的账号，以及一台常驻主机。本机运行需要 Node.js `>=24.15 <25`。 [官方 Tunnel 文档](https://developers.openai.com/api/docs/guides/secure-mcp-tunnels)
@@ -13,7 +15,7 @@
 以运行 Tunnel 的非 root 用户执行。Compose 使用宿主机网络和该用户的 UID/GID，桥接端口监听 `127.0.0.1`，私有文件保存在宿主机目录。 [Docker 宿主机网络](https://docs.docker.com/engine/network/drivers/host/)
 
 ```bash
-git clone https://github.com/Arcueid77/dot-bridge.git
+git clone --branch v0.11.0 --single-branch https://github.com/Arcueid77/dot-bridge.git
 cd dot-bridge
 export DOT_BRIDGE_UID="$(id -u)" DOT_BRIDGE_GID="$(id -g)"
 export DOT_BRIDGE_DATA_DIR="$HOME/.local/share/dot-bridge"
@@ -47,7 +49,7 @@ docker compose restart dotbridge
 ### 方式二：本机直接安装
 
 ```bash
-git clone https://github.com/Arcueid77/dot-bridge.git
+git clone --branch v0.11.0 --single-branch https://github.com/Arcueid77/dot-bridge.git
 cd dot-bridge
 npm ci --omit=dev --ignore-scripts --no-audit --no-fund
 
@@ -68,7 +70,7 @@ node bin/dotbridge.js run --config "$HOME/.dot-bridge/bridge.json" --confirm-liv
 node bin/dotbridge.js allow-callback --config "$HOME/.dot-bridge/bridge.json" --host callback.example.com
 ```
 
-`vendor/` 已包含固定版本的组件包。Windows 需要已有的 Python 3，并通过 `DOT_BRIDGE_PYTHON` 指定解释器。macOS 尚未验证，欢迎试用并反馈。 [Windows 配置说明](docs/operations.md#windows-私有文件检查)
+`vendor/` 已包含固定版本的组件包。Windows 使用本机 NTFS 与 Python 3.10 或更高版本，通过 `DOT_BRIDGE_PYTHON` 指定解释器。macOS 尚未验证，欢迎试用并反馈。 [Windows 配置说明](docs/operations.md#windows-私有文件检查)
 
 ## 支持的渠道
 
@@ -80,13 +82,13 @@ node bin/dotbridge.js allow-callback --config "$HOME/.dot-bridge/bridge.json" --
 | QQ 官方机器人 | 文字、图片、音频、文件 | 文字、图片、原生语音、文件 | 原生输入提示、原生流式、编号选择、指定群 @ |
 | 微信 iLink | 文字、图片、音频、文件、视频 | 文字、图片、原生语音、文件 | 官方 typing、编号选择 |
 | Telegram | 文字、图片、音频、文件、视频、贴图 | 文字、图片、语音、文件、MP4 视频、贴图 | 表情/typing、同一消息编辑、按钮、群/话题 |
-| Discord | 文字、图片、音频、文件、视频、贴图 | 文字、图片、可选原生语音、文件、视频、贴图 | 表情/typing、同一消息编辑、按钮/单选、群/话题 |
-| 钉钉 | 文字、图片、音频、文件 | 文字、图片、AMR 语音、文件 | 群聊 |
-| 企业微信智能机器人 | 文字、图片、文件（语音用平台转写） | 文字、图片、AMR 语音、文件 | 群聊 |
-| LINE | 文字、图片、音频、文件 | 文字（配媒体发布器后可回图/语音） | 同回复分段 |
+| Discord | 文字、图片、音频、文件、视频、贴图 | 文字、图片、可选原生语音、文件、视频、贴图转图片 | 表情/typing、同一消息编辑、按钮/单选、群/话题 |
+| 钉钉 | 文字、图片、音频、文件 | 文字、图片、AMR 语音、文件 | 群聊、表情、可选 AI 卡片 |
+| 企业微信智能机器人 | 文字、图片、文件（语音用平台转写） | 文字、图片、AMR 语音、文件 | 群聊、原生回复流 |
+| LINE | 文字、图片、音频、文件 | 文字（配媒体发布器后可回图/语音） | 同回复分段、加载动画、快捷按钮 |
 
-- **媒体与长文**：附件按原消息编号引用和回发；超长回答默认以完整文件发回（Telegram/Discord 可配分段）。本地 Whisper 语音转写与 espeak-ng 语音合成见[渠道接入说明](docs/new-channels.md)。
-- **本人控制命令**：本人私聊支持 `/status`、`/queue`、`/subscription`、`/cancel [编号]`；定时主动消息默认关闭，配置见[定时消息使用指南](docs/scheduled-messages.md)。
+- **附件和长文**可按页续读 PDF、按部件读取 Office、按时段转写音频。企微语音使用平台转写。各渠道的长文、媒体和本地语音设置见[聊天体验](docs/channel-experience.md)。
+- **本人私聊**可用 `/status`、`/queue`、`/subscription` 和 `/cancel [编号]` 管理桥侧队列，用 `/tasks` 和 `/result 编号` 查询已保存结果。主动发送默认关闭，见[定时消息](docs/scheduled-messages.md)。
 
 ## 常用运维与管理
 
@@ -119,5 +121,5 @@ flowchart LR
 | [安装与常驻运行](docs/operations.md) | 目录权限、Windows ACL、迁移、systemd 与回滚 |
 | [本机管理说明](docs/management.md) | Web 控制台、群规则与发版校验 |
 | [渠道接入说明](docs/new-channels.md) | 八渠道协议差异、体积限制、语音与群聊规则 |
-| [聊天体验说明](docs/channel-experience.md) | 按钮、长文分段、相册与提醒 |
+| [聊天体验说明](docs/channel-experience.md) | 选项、相册、长文、附件续读、语音、任务结果和提醒 |
 | [开发说明](docs/development.md) | 十仓库组件锁（[components.lock.json](components.lock.json)）、发版与验收记录 |

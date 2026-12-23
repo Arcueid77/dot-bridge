@@ -2,9 +2,7 @@
 
 [中文](im-roadmap.md)
 
-Plan baseline: distribution 0.8.2 / core 0.11.1, dated 2026-11-05. Advance by acceptance gates. Implementation and release evidence belong in [development notes](development.md).
-
-2026-11-05 progress: five existing task instructions and the tool catalog are updated. Lark/Discord/Telegram text, context and progressive replies passed acceptance; Discord/Telegram restart preserved state. Current QQ/Weixin interaction tests await owner messages, while DingTalk/WeCom/LINE await account onboarding. Group rules are implemented; new-group activation and real media return have separate acceptance. Version 0.8.2 fixes processing feedback being confused with final delivery. Hosted pause/reset/approval remain platform UI operations. See [interaction configuration](new-channels.en.md#shared-interaction-and-group-rules).
+[DotBridge 0.11.0](https://github.com/Arcueid77/dot-bridge/releases/tag/v0.11.0) pins core 0.15.0. The 1.0 goal is a complete installation, acceptance, upgrade and recovery path for new users. See [channel capabilities](../README.en.md#supported-channels), [versioned evidence](acceptance.json) and [development notes](development.md).
 
 ## What 1.0 delivers
 
@@ -16,59 +14,23 @@ Secure MCP Tunnel supports private MCP connections. Public plugin submission req
 
 Check the target account/workspace's custom MCP access and Tunnel roles at the beginning of setup. Runtime credentials use Tunnels Read + Use; creation/management privileges are handled separately. [Official access requirements](https://developers.openai.com/api/docs/guides/secure-mcp-tunnels#permissions-and-access)
 
-## Existing foundations and gaps
+## Delivered work and open checks
 
-| Area | Existing foundation | Required for 1.0 |
+| Area | Shipped or observed | Before 1.0 |
 | --- | --- | --- |
-| Eight channels | Pinned component packages, unified CLI, synthetic tests, owner-chat protocols | Real account, original-dot subscription, actual delivery, and restart acceptance for every channel |
-| Local management | Setup guides, layered state, configuration checks, channel selection, upgrade runbooks | Connected onboarding, protected credential handoff, persistent operation, and maintenance actions |
-| Owner notifications | Text, durable reminders, deduplication, cancellation, uncertain-result protection | Separate implementation support, account verification, opt-in, and latest platform outcome |
-| Weixin proactive delivery | Independent request without a cached context token implemented | Current test account rejects the request; keep the feature disabled and show sanitized diagnostics |
-| Operations | Linux systemd, private-file checks, version locks, cutover records | Complete selected-channel backup/restore, migration rehearsal, Windows persistence, and sustained acceptance |
-| Continuous validation | Windows/Linux CI for core, all eight providers, and the distribution | Clean-machine release installation and real-account acceptance |
+| Private chats | QQ, Lark, Weixin, Telegram and Discord completed real round trips. Records include Lark cards, progressive Telegram and Discord replies and replies after restart | Verify pairing, original dot subscriptions, one reply per message and restarts on DingTalk, WeCom and LINE. Check public HTTPS, signatures and certificate renewal for LINE |
+| Groups and controls | Lark, Telegram, Discord, DingTalk and WeCom support explicit group rules. QQ supports mentions in configured groups. Owner private chats are the default | Exercise membership, true mentions, triggers and conversation boundaries. Check cards, streams, native choices and loading indicators per channel |
+| Tasks and reminders | Saved results, conversation queues, weekday and interval schedules, pause and resume | Check account eligibility, opt-in, rejections and uncertain outcomes. Check Weixin sends without conversation context separately |
+| Attachments | QQ images and PDFs passed in private chat on 0.10.3. Version 0.11.0 adds document continuation on eight channels and audio windows on seven. WeCom supplies the transcript | Exercise continuation, quotes, expiry, speech synthesis, video and stickers in real chats and record supported formats by channel |
+| Installation | CLI setup, management UI, Linux systemd, Docker Compose, Windows foreground operation and Linux/Windows CI for all ten repositories | Verify clean installations and Windows service and shutdown behavior. macOS is unverified and feedback is welcome |
+| Upgrades and migration | A five-channel deployment moved between hosts. On 0.11.0 a Linux VPS retained five gateways and subscriptions and the plugin exposed the new inputs | Repeat recovery on a clean destination, rehearse all eight channels and verify keys, queues, deduplication, subscriptions and `uncertain` records |
 
-## 1.0 scope
+## Next steps
 
-- Complete real owner-private-chat acceptance for Lark, QQ, DingTalk, WeCom, Weixin iLink, Discord, Telegram, and LINE. Install and enable only the channels selected by the user.
-- Track images, original audio, transcripts, file reads, media replies, streaming updates, proactive sending, and reminders separately. Enable features according to actual platform permissions and verification.
-- Regress Lark, Telegram and Discord group controls: member allowlists/all members, real mentions, keyword/all-message triggers, and original-conversation/topic replies. Schedule other providers' group extensions separately.
-- Qualify Linux x64 and Windows x64. Provide Linux systemd operation and complete Windows persistent operation and exit behavior. Label macOS unverified; welcome trials and feedback.
-- Keep the same dot, existing Tunnel, and original-conversation routing as the default. Manage source, configuration, data, and personal credentials separately.
-
-## Milestones
-
-| Stage | Goal | Deliverables | Exit gate | Initial effort |
-| --- | --- | --- | --- | --- |
-| 0.8.x | Finish existing functionality | Eight-channel live acceptance, accurate capability/diagnostic states, protocol regressions | All basic private chats pass; every advanced feature has an accurate state | 3–5 working days, excluding account waits |
-| 0.9.0 | External users can deploy and maintain it | Onboarding, persistent operation, coordinated upgrades, complete backup/restore, CI | Clean Linux/Windows setup follows the docs; restore and rollback rehearsals pass | 7–10 working days |
-| 1.0.0-rc | Feature freeze and external trials | Sustained operation, real lease renewal, fresh-user installation feedback | At least seven observation days plus renewal, fault, and recovery acceptance | 7–14 calendar days |
-| 1.0.0 | Stable release | Stable tags, archives, verification data, bilingual documentation, maintenance policy | All release gates pass and release approval is complete | 1–2 working days |
-
-Estimate roughly 4–6 weeks for one developer with an Agent, excluding platform account and approval waits. CI, documentation, installation, and recovery tooling can proceed while accounts are pending.
-
-## 0.8.x: finish and represent capabilities accurately
-
-| Work | Owning repositories | Acceptance |
-| --- | --- | --- |
-| Finish Discord, DingTalk, WeCom, and LINE onboarding | Providers, distribution | Correct owner binding, real original-dot subscription, and one actual reply in each original private chat |
-| Complete LINE HTTPS ingress | LINE, deployment tooling | Signature verification, official webhook verification, certificate renewal, and scoped ingress pass; MCP remains loopback-only |
-| Calibrate capability states | Core, providers, distribution | Display implementation, opt-in, account verification, explicit rejection, and unknown outcomes separately; show the current Weixin refusal |
-| Complete conversation feedback | Providers, core | Processing indicators terminate correctly, supported updates work, long answers remain complete, and quotes/replies stay in their conversation |
-| Cover critical failure paths | Core, providers | Reproducible tests for batches/bursts, duplicate events, disconnects, expiry, restart, invalid credentials, and explicit rejection |
-| Align installation entry points and versions | Distribution, providers | README, stable tags, default-branch instructions, and downloads identify one verifiable release composition |
-
-Enable independent Weixin proactive delivery only after an official viable path and real account acceptance. Retain ordinary messaging and cross-channel reminders initiated from Weixin.
-
-## 0.9.0: connect existing tools into a complete workflow
-
-1. **Onboarding:** extend the existing local UI and CLI through account eligibility, dependency checks, platform application setup, protected credential handoff, owner pairing, original-dot subscription, and actual message confirmation. List required permissions and human steps together.
-2. **Persistent operation:** provide inspect/start/stop/recover actions for Linux and Windows. Define behavior after terminal closure, user logout, and machine restart. Separate the deployment computer from the runtime host.
-3. **Upgrade and rollback:** verify component/catalog compatibility, inspect outstanding work, back up, switch, and check state. Recover the previous compatible code/configuration while retaining newly received data, deduplication, and send outcomes. Freeze the 1.0 manifest, CLI, MCP schemas/errors, and data-migration contracts.
-4. **Complete backup/migration:** enumerate every selected channel, database, key, pairing, subscription, original Tunnel profile, and required TLS state from the manifest. Extend the historical two-channel backup tooling and rehearse encrypted export, isolated restore, and host cutover.
-5. **Diagnostics:** show gateway state, original-dot subscription and expiry, latest delivery, and queues. Record fixed error categories and sanitized platform error codes. The original dot/platform renews subscriptions; the bridge shows expiry, failure reasons, and recovery guidance. Cover expired accounts, low disk, and overload.
-6. **Release engineering and docs:** continuously validate all ten repositories and test the actual installed eight-provider composition. Align Chinese/English installation, management, troubleshooting, backup/restore, capability, and Agent deployment guides. Review third-party licensing and client distribution.
-
-Retain explicit confirmation for consequential actions and continue ordinary diagnostics and reversible preparation. Integrate credentials, pairing, and real subscription steps through protected workflows. Keep management on loopback.
+1. Qualify the three remaining accounts and verify newer interactions on the five existing connections. Follow [operations](operations.en.md) to refresh the original plugin and retain tasks and subscriptions.
+2. Watch new users follow [setup](getting-started.en.md). Record obstacles in account eligibility, pairing, callback approval, tool refresh and recovery.
+3. Freeze manifest, CLI, MCP parameters and errors, schema upgrades and rollback rules. Rehearse restoring a single active consumer after a failed move, preserving messages received since cutover.
+4. Improve diagnostics for expired credentials, expiring subscriptions, full disks and overload. The original dot or platform renews subscriptions. The bridge reports leases and delivery state.
 
 ## 1.0.0-rc: freeze features and validate sustained operation
 
@@ -100,7 +62,7 @@ The Agent prefers CLI, APIs, SSH, and files for setup, checks, packaging, and re
 
 ## Later 1.x candidates
 
-Schedule other providers' groups/channels/topics, optional text-to-speech, more document formats, and additional architectures by demand. Treat multi-user hosted service, public plugin-store submission, complete feature parity, and a new wave of IM providers as separate projects.
+Evaluate more messengers, document formats, group use cases and processor architectures as demand emerges. Plan multi-user hosting and public plugin distribution separately.
 
 <details>
 <summary>Existing transports and future platform research</summary>
@@ -123,10 +85,3 @@ Future research candidates include Matrix (homeserver/device credentials and E2E
 Platform tokens and the Tunnel runtime key have separate purposes. QQ personal-account OneBot/NapCat is a separate integration from the official QQ bot.
 
 </details>
-
-
-## 2026-11-17 implementation progress
-
-Source is now in core 0.14 and distribution 0.10 preparation. Implemented work includes retained task results, consecutive-message queues, local speech, QQ/DingTalk/WeCom group policies, native DingTalk/WeCom processing flows, LINE interactions, Weixin diagnostics, selected video/sticker support, catalog reconciliation and group editing. Manifest-derived migration tooling covers five/eight channels with synthetic encrypted recovery checked on Linux and Windows.
-
-Remaining 1.0 acceptance covers the original dot's refreshed directory/tasks, new interactions over the existing five real connections, real DingTalk/WeCom/LINE accounts, destination-host migration and long-running renewal. Hosted-dot task control follows its actual management interface. See development records for the latest source and validation layers.

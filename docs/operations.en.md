@@ -18,7 +18,7 @@ Under `dataDirectory`, each channel owns its own database directory, named after
 
 ## Windows private files
 
-Select an existing Python 3 interpreter in the PowerShell session used for checks and foreground operation:
+Use local NTFS storage. In the PowerShell session used for checks and foreground operation, select an existing Python 3.10+ interpreter.
 
 ```powershell
 $env:DOT_BRIDGE_PYTHON = (Get-Command python.exe).Source
@@ -79,16 +79,20 @@ git --git-dir=/opt/dot-bridge/repository.git config remote.origin.fetch '+refs/h
 git --git-dir=/opt/dot-bridge/repository.git config --add remote.origin.fetch '+refs/heads/main:refs/heads/main'
 ```
 
-For each deployment, replace the example `BRIDGE_REV` with a reviewed full SHA. The new release directory must not exist:
+This example uses [v0.11.0](https://github.com/Arcueid77/dot-bridge/releases/tag/v0.11.0). For another version replace both the tag and the reviewed full commit SHA. Use a new directory and verify the fetched tag resolves to the expected commit.
 
 ```bash
-BRIDGE_REV=0d12db9b1eeda4ce82dd72df548717acdf9551e4
+set -eu
+BRIDGE_TAG=v0.11.0
+BRIDGE_REV=1f4372bd7a8c8f764afe35847473e23f281c404b
 BRIDGE_GIT_CACHE=/opt/dot-bridge/repository.git
 BRIDGE_RELEASE=/opt/dot-bridge/releases/git-$BRIDGE_REV
-git --git-dir="$BRIDGE_GIT_CACHE" -c http.sslVerify=true fetch --depth=1 --no-tags origin main
-git --git-dir="$BRIDGE_GIT_CACHE" -c http.sslVerify=true fetch --depth=1 --no-tags origin "$BRIDGE_REV"
+test ! -e "$BRIDGE_RELEASE"
+git --git-dir="$BRIDGE_GIT_CACHE" -c http.sslVerify=true fetch --depth=1 --no-tags origin "refs/tags/$BRIDGE_TAG"
+test "$(git --git-dir="$BRIDGE_GIT_CACHE" rev-parse 'FETCH_HEAD^{commit}')" = "$BRIDGE_REV"
 git --git-dir="$BRIDGE_GIT_CACHE" update-ref "refs/releases/$BRIDGE_REV" "$BRIDGE_REV"
 git --git-dir="$BRIDGE_GIT_CACHE" worktree add --detach "$BRIDGE_RELEASE" "$BRIDGE_REV"
+cd "$BRIDGE_RELEASE"
 ```
 
 Install dependencies in the new directory with a dedicated writable npm cache. The installation user needs write access during staging; make source and `node_modules` read-only to the runtime user afterward. Keep private data owned by the final service user. Run `npm ci --omit=dev --ignore-scripts --no-audit --no-fund`, `npm run check`, `npm test`, and `doctor` as that user.
@@ -108,7 +112,9 @@ Before returning to core 0.11 or earlier, pause or finish weekday and interval s
 
 ## Reading attachment segments
 
-After upgrading the channels and router, refresh the existing Tunnel plugin catalog. Check for `page` and `text_offset` in the existing `get_<channel>_attachment` inputs and `next` in its output. Channels that read source audio also expose `start_ms`. The tool count can stay the same. Keep the original subscriptions. See [examples](channel-experience.en.md).
+1. After upgrading providers and the router, use `status` to check the running revision, `catalogStatus`, gateways and subscriptions. Keep the original Tunnel, plugin, tasks and subscriptions.
+2. In ChatGPT open the existing Tunnel plugin settings, refresh tools and inspect tool details. If an open conversation still shows old inputs, reopen it or check a new conversation.
+3. Check `get_<channel>_attachment` for `page` and `text_offset` inputs and `next` in results. Providers with raw audio also expose `start_ms`. The tool count can stay unchanged. Test [continuation](channel-experience.en.md) in the source chat with a known document or recording.
 
 - Passive text supports UTF-8 and BOM-marked UTF-16. PDF and supported Office documents require the protected Linux Python 3 runtime, `prlimit` and `DOT_BRIDGE_AUDIO_GUARD`. Run `/usr/bin/python3 -I -B -c "import pypdf"` to check PDF support. The parser reads embedded text.
 - Timed transcription requires FFmpeg, `prlimit` and `flock` on Linux. Set `DOT_BRIDGE_AUDIO_TRANSCRIPTION=local-whisper` with the existing `DOT_BRIDGE_WHISPER_BINARY`, `DOT_BRIDGE_WHISPER_MODEL`, `DOT_BRIDGE_AUDIO_GUARD` and private `BRIDGE_LOCK_DIRECTORY`. Keep runtime files, the model, guard, document script and parent directories root-owned without group or world write access. Avoid links. The service account owns the private lock directory.

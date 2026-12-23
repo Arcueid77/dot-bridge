@@ -33,7 +33,7 @@
 
 ## Windows 私有文件检查
 
-已有 Python 3 时，在运行检查或前台启动的 PowerShell 中选择它：
+使用本机 NTFS 目录和 Python 3.10 或更高版本。在执行检查或前台启动的 PowerShell 中选择解释器。
 
 ```powershell
 $env:DOT_BRIDGE_PYTHON = (Get-Command python.exe).Source
@@ -125,16 +125,20 @@ git --git-dir=/opt/dot-bridge/repository.git config remote.origin.fetch '+refs/h
 git --git-dir=/opt/dot-bridge/repository.git config --add remote.origin.fetch '+refs/heads/main:refs/heads/main'
 ```
 
-每次更新将 `BRIDGE_REV` 换成已通过检查的完整提交 SHA；下面以一个固定版本为例。目标发布目录必须尚不存在：
+下面用 [v0.11.0](https://github.com/Arcueid77/dot-bridge/releases/tag/v0.11.0) 演示。更新其他版本时同时替换标签和已核对的完整提交 SHA。使用新的发布目录，先确认远端标签解析出的提交一致。
 
 ```bash
-BRIDGE_REV=0d12db9b1eeda4ce82dd72df548717acdf9551e4
+set -eu
+BRIDGE_TAG=v0.11.0
+BRIDGE_REV=1f4372bd7a8c8f764afe35847473e23f281c404b
 BRIDGE_GIT_CACHE=/opt/dot-bridge/repository.git
 BRIDGE_RELEASE=/opt/dot-bridge/releases/git-$BRIDGE_REV
-git --git-dir="$BRIDGE_GIT_CACHE" -c http.sslVerify=true fetch --depth=1 --no-tags origin main
-git --git-dir="$BRIDGE_GIT_CACHE" -c http.sslVerify=true fetch --depth=1 --no-tags origin "$BRIDGE_REV"
+test ! -e "$BRIDGE_RELEASE"
+git --git-dir="$BRIDGE_GIT_CACHE" -c http.sslVerify=true fetch --depth=1 --no-tags origin "refs/tags/$BRIDGE_TAG"
+test "$(git --git-dir="$BRIDGE_GIT_CACHE" rev-parse 'FETCH_HEAD^{commit}')" = "$BRIDGE_REV"
 git --git-dir="$BRIDGE_GIT_CACHE" update-ref "refs/releases/$BRIDGE_REV" "$BRIDGE_REV"
 git --git-dir="$BRIDGE_GIT_CACHE" worktree add --detach "$BRIDGE_RELEASE" "$BRIDGE_REV"
+cd "$BRIDGE_RELEASE"
 ```
 
 在新发布目录以最终服务用户运行下列安装和检查命令。安装期间仅为该新目录及专用 npm 缓存提供必要写权限；安装完成后由部署管理员将源码和 `node_modules` 设为运行用户只读。私有数据目录继续由最终服务用户持有：
@@ -163,7 +167,9 @@ node bin/dotbridge.js doctor --config /var/lib/dot-bridge/bridge.json
 
 ## 附件分段读取
 
-升级渠道和聚合器后，刷新原 Tunnel 插件的工具目录。在已有的 `get_<渠道>_attachment` 输入中检查 `page`、`text_offset`，在输出中检查 `next`。支持读取原始音频的渠道还应显示 `start_ms`。工具总数可以保持不变。沿用原消息订阅。[使用示例](channel-experience.md)
+1. 升级渠道与聚合器后，用 `status` 核对运行 SHA、`catalogStatus`、网关和订阅。保留原 Tunnel、插件、任务和订阅。
+2. 在 ChatGPT 打开原 Tunnel 插件的设置，选择“刷新工具”。刷新完成后打开工具详情。若已有会话还显示旧参数，重新打开会话或新开对话检查。
+3. 查看 `get_<渠道>_attachment` 的 `page`、`text_offset` 和返回的 `next`。能读取原始音频的渠道还应有 `start_ms`。工具总数可能保持不变。用一份可重复验证的[长文档或录音](channel-experience.md)在原会话测试续读。
 
 - 被动纯文本支持 UTF-8 和带 BOM 的 UTF-16。PDF 和受支持的 Office 文件需要 Linux 受保护的 Python 3、`prlimit` 和 `DOT_BRIDGE_AUDIO_GUARD`。用 `/usr/bin/python3 -I -B -c "import pypdf"` 检查 PDF 依赖。解析器只提取现有文本。
 - 按时间读取录音需要 Linux 上的 FFmpeg、`prlimit` 和 `flock`。设置 `DOT_BRIDGE_AUDIO_TRANSCRIPTION=local-whisper`，使用现有的 `DOT_BRIDGE_WHISPER_BINARY`、`DOT_BRIDGE_WHISPER_MODEL`、`DOT_BRIDGE_AUDIO_GUARD` 和私有的 `BRIDGE_LOCK_DIRECTORY`。程序、模型、保护库和文档脚本及其上级目录由 root 持有，禁止组和其他用户写入，避免链接。运行用户仍使用自己的私有锁目录。

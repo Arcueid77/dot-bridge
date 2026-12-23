@@ -53,32 +53,35 @@ DOT_BRIDGE_OUTBOUND=owner-text
 | `list_<渠道>_scheduled_messages` | 列出近期待发或需要处理的提醒，最多 20 条 |
 | `get_<渠道>_outbound` | 按保存的编号查看时间、状态与当前版本 |
 | `update_<渠道>_scheduled_message` | 修改尚未到期的提醒，需带当前版本 |
+| `pause_<渠道>_scheduled_message` / `resume_<渠道>_scheduled_message` | 用当前版本暂停或恢复提醒 |
+| `get_<渠道>_reminder_history` | 查询最近 20 次尝试及脱敏结果 |
+| `retry_<渠道>_outbound` | 只重试平台明确拒绝的一次性发送。本人确认后传原 `outbound_id`、当前 `expected_revision` 和 `confirm=true` |
 | `cancel_<渠道>_scheduled_message` | 取消未开始发送的消息或后续提醒 |
 
-提醒保存示例，使用目标渠道对应的工具名；时间须包含 UTC 偏移量，时区须为 IANA 名称：
+下面是一次性提醒模板。将两处 `<YYYY-MM-DD>` 换成未来一年内的日期，确保当天上午九点还未到。发送时间要带 UTC 偏移，时区使用 IANA 名称。每个新安排使用不同的幂等键。
 
 ```json
 {
   "conversation": "owner",
   "text": "记得交周报",
-  "send_at": "2026-11-03T09:00:00+08:00",
+  "send_at": "<YYYY-MM-DD>T09:00:00+08:00",
   "timezone": "Asia/Shanghai",
   "repeat": "once",
   "until": null,
-  "idempotency_key": "weekly-report-reminder-2026-11-03"
+  "idempotency_key": "weekly-report-<YYYY-MM-DD>-01"
 }
 ```
 
-重复提醒把 `repeat` 改成 `daily` 或 `weekly`，并用 `until` 填写带偏移量的结束时间。同一个安排重试时必须沿用同一 `idempotency_key`；重复任务每次实际发送使用不同、可复现的时段编号。不能遇到超时就换一个编号重发。
+重复提醒可选 `daily`、`weekly`、`weekdays` 或 `interval`，`until` 需要带 UTC 偏移量。固定间隔还需 `interval_minutes`。重试同一安排沿用同一 `idempotency_key`。每次实际发送使用可复现的时段编号。结果不明时保留原状态，先核对目标聊天。
 
 状态为 `pending` 或 `active` 代表待发送，`sent` 代表平台已确认接收请求，并不代表你已读。`uncertain` 表示结果不明，后续重复发送会暂停；先核对聊天中的实际结果，不自动补发。已经开始发送的消息不能撤回，取消也不能抹掉不确定状态。
 
-QQ 或微信被平台明确拒绝时显示 `rejected`，原因会区分权限不足、额度不足和其他明确拒绝，重复提醒随之暂停。可以按原编号查询或取消。`uncertain` 与 `rejected` 都不会自动重发。
+QQ 或微信被平台明确拒绝时显示 `rejected`，原因会区分权限不足、额度不足和其他明确拒绝，重复提醒随之暂停。可按原编号查询或取消。结果不明的 `uncertain` 保留待核对，禁止重发。
 
 提醒正文在原有私有数据库中加密保存，沿用原存储密钥。尚未结束的提醒保留至结束；结束后的正文七天后逻辑清除，最小去重记录保留。SQLite 旧页、WAL、备份和系统日志不因此物理擦除。每渠道最多保存 100 个待处理安排，累计 10,000 个安排；容量满时明确拒绝新建，不自行删除旧去重记录。
 
 ## 暂停、间隔与管理页
 
-`repeat=weekdays` 按周一至周五执行。`repeat=interval` 需设置 `interval_minutes`，范围为 5 至 525600，并明确结束时间。创建时传 `paused=true` 可以先保存为暂停。暂停和恢复分别使用 `pause_<渠道>_scheduled_message`、`resume_<渠道>_scheduled_message`，都需要当前版本。
+`repeat=weekdays` 按周一至周五执行，首次时间也须在周一至周五。`repeat=interval` 需设置 `interval_minutes`，范围为 5 至 525600，并明确结束时间。创建时传 `paused=true` 可以先保存为暂停。暂停和恢复分别使用 `pause_<渠道>_scheduled_message`、`resume_<渠道>_scheduled_message`，都需要当前版本。
 
 `get_<渠道>_reminder_history` 返回最近二十次尝试的时间与脱敏结果。列表可传 `offset`、`include_finished`，按 `next_offset` 翻页。也可以直接使用管理页的[我的提醒](channel-experience.md#管理提醒)。

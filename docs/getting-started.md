@@ -37,7 +37,7 @@ flowchart LR
 
 运行主机需要 Node.js `>=24.15` 且 `<25`、OpenSSL，以及访问 Telegram 和 OpenAI 的出站网络。网络有强制代理时，按该环境要求配置出站访问并保留 TLS 校验。
 
-将所选版本的源码或发行包放到 `/opt/dot-bridge/app`。目录中应包含 `package.json`、`package-lock.json` 和 `vendor/`。在该目录安装依赖。
+从 [GitHub Release](https://github.com/Arcueid77/dot-bridge/releases/latest) 下载所选标签的 Source code，将解压后的项目根目录放到 `/opt/dot-bridge/app`。核对 `package.json`、`package-lock.json`、`components.lock.json`、`vendor/`、`scripts/` 和 `test/` 都在。也可以按[运维说明](operations.md)用 Git 获取固定提交。
 
 ```bash
 cd /opt/dot-bridge/app

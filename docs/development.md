@@ -8,11 +8,11 @@ The distribution owns installation, selected-channel composition, lifecycle and 
 
 ## Version baseline / 版本基线
 
-The 2026-11-05 functional baseline is distribution 0.8.2 with core 0.11.1. `components.lock.json` records source revisions, versions and artifact SHA-256 values. Private receipts record the actual running revision separately from later source-doc commits.
+[DotBridge v0.11.0](https://github.com/Arcueid77/dot-bridge/releases/tag/v0.11.0) pins core 0.15.0. [components.lock.json](../components.lock.json) records the exact source revision, version and SHA-256 of each bundled artifact. [acceptance.json](acceptance.json) tracks checks by version. A private deployment receipt records the checkout that actually ran.
 
-2026-11-05 功能基线为总包 0.8.2 / core 0.11.1。运行版本、源码、依赖包和现场验收分层记录。文档提交沿用已审核发行包，下一次发布再生成包含新文档的固定包。
+总包 0.11.0 固定 core 0.15.0。QQ 为 0.11.0，微信为 0.10.0，飞书、Telegram、Discord 为 0.9.0，钉钉、企业微信、LINE 为 0.8.0。源码、锁定构件和现场验收分别记录。文档维护沿用现有构件，按正常发版流程更新包内文档。
 
-Core 0.11.1 separates processing-feedback leases from final delivery. Reading/beginning work leaves an unqueued final reply at `none`; only a final write reports `processing`. Unknown native outcomes remain `uncertain`. The regression fails on old behavior and verifies one answer with the fix. Historical call details for the earlier unanswered message were unavailable.
+Since core 0.11.1, processing-feedback leases and final delivery have separate states. Reading/beginning work leaves an unqueued final reply at `none`; only a final write reports `processing`. Unknown native outcomes remain `uncertain`. The regression fails on old behavior and verifies one answer with the fix. Historical call details for the earlier unanswered message were unavailable.
 
 0.11.1 修复处理提示与最终发送状态混用的问题。回归用例复现旧行为会跳过唯一回答，并验证修复后只发送一次；旧现场消息的完整调用明细未取得。
 
@@ -122,10 +122,7 @@ the fixed cases passed. The installed distribution exercised all eight real
 provider-disabled readiness backends. Packaging checks found the fixed artifacts
 and no obsolete QQ/Lark artifacts or private files.
 
-本批次已完成本地修复、固定包构建和 Windows／Linux 检查；尚未运行远程 CI、
-完整 Docker 镜像构建或真实账号验收，也未部署到 VPS。这里的 Node 子进程测试
-验证 Docker 默认命令会进入服务预检，缺配置时非零退出；它不代表整套容器环境已验收。
-各仓库的开发说明保留详细边界，运行状态不从源码版本推断。
+以上数字来自 0.9.1 的本地检查。Docker 入口用例覆盖服务预检和缺配置时的退出行为。后续版本的完整容器检查、VPS 升级和账号验证见下方版本记录。
 
 ## Deployment / 部署维护
 
@@ -140,9 +137,9 @@ Stage an exact Git revision and dependency checks, settle work, back up database
 
 本地组件验证已通过，QQ 276 项、飞书 290 项并有 20 项 Windows 平台跳过、钉钉 23 项、企微 27 项、微信 49 项、Discord 34 项、Telegram 40 项、LINE 31 项。QQ／飞书实际独立包及聚合器集成用例有执行。Windows 私有文件检查使用 Python 3.12。
 
-VPS 以最终运行用户执行的合成迁移检查 16 项全部通过，覆盖旧双渠道、五／八渠道清单、WAL、内嵌清单加密恢复、去重及 uncertain 保存。受保护 eSpeak／FFmpeg 管道合成中文 Opus 成功。生产凭据跨主机迁移需按真实切换安排核对。
+VPS 以最终运行用户执行的合成迁移检查 16 项全部通过，覆盖旧双渠道、五／八渠道清单、WAL、内嵌清单加密恢复、去重及 uncertain 保存。受保护 eSpeak／FFmpeg 管道合成中文 Opus 成功。后续 0.10.2 完成五渠道跨主机切换，保留原绑定、数据和订阅。
 
-总包加入运行目录对账、群规则版本化编辑、拒绝发送的确认重试入口及接入指引。QQ群 @、钉钉配置群／表情／可选 AI 卡片、企微配置群／原生回复流、LINE 加载／快捷回复／原生 postback、Discord 原生合成语音及贴图图片、Telegram 视频／贴图、微信视频读取和会话诊断均有合成回归。钉钉、企微、LINE 的真实账号仍待接入验收；五条现有连接的新功能还需原 dot 刷新与逐项真实消息检查。历史五渠道往返与重启验收继续见既有记录。
+总包加入运行目录对账、群规则版本化编辑、拒绝发送的确认重试入口及接入指引。QQ群 @、钉钉配置群／表情／可选 AI 卡片、企微配置群／原生回复流、LINE 加载／快捷回复／原生 postback、Discord 原生合成语音及贴图图片、Telegram 视频／贴图、微信视频读取和会话诊断均有合成回归。钉钉、企微、LINE 的真实账号仍待接入验收；后续已刷新原插件，五条连接的新交互按版本和实际验证范围登记。
 
 
 ### 0.10.1 speech retry correction / 语音重试修复
@@ -160,12 +157,16 @@ Update [acceptance.json](acceptance.json) when a build gains fixture, readiness 
 
 ### 0.10.3 · Attachment compatibility / 附件兼容性
 
-QQ 0.10.3 covers file-only and image-only events, mixed voice and file attachments, and authenticated MCP reads with simulated downloads. Telegram and Discord 0.8.3 normalize MIME types in message metadata and download responses before core validation. The regressions include Telegram metadata saved before the upgrade and refreshed Discord attachment URLs. Core remains at 0.14.2. Real-account media checks for this patch are pending.
+QQ 0.10.3 covers file-only and image-only events, mixed voice and file attachments, and authenticated MCP reads with simulated downloads. Telegram and Discord 0.8.3 normalize MIME types in message metadata and download responses before core validation. The regressions include Telegram metadata saved before the upgrade and refreshed Discord attachment URLs. Core remains at 0.14.2. On a Linux VPS, QQ image and PDF messages each received one reply. Resending the PDF after installing pypdf returned its first 12,000 characters. Live Telegram and Discord attachment checks remain pending.
 
-QQ 0.10.3 使用模拟下载验证纯文件、纯图片、语音与文件混合消息以及鉴权后的 MCP 读取。Telegram 和 Discord 0.8.3 在交给 core 校验前统一消息元数据和下载响应中的 MIME 格式。回归用例包含升级前保存的 Telegram 元数据和刷新地址后的 Discord 附件。core 保持 0.14.2。本补丁的真实账号媒体收发仍待验证。
+QQ 0.10.3 使用模拟下载验证纯文件、纯图片、语音与文件混合消息以及鉴权后的 MCP 读取。Telegram 和 Discord 0.8.3 在交给 core 校验前统一消息元数据和下载响应中的 MIME 格式。回归用例包含升级前保存的 Telegram 元数据和刷新地址后的 Discord 附件。core 保持 0.14.2。Linux VPS 上 QQ 私聊图片和 PDF 各收到一次回复。安装 pypdf 后重发 PDF，提取到前 12,000 个字符。Telegram、Discord 的附件修复仍待真实消息验证。
 
 ### 0.11.0 · Attachment ranges / 附件分段读取
 
-Core 0.15.0 adds text-only continuation to the existing attachment tools. The packaged adapter tests cover document ranges on all eight channels and voice windows on seven. WeCom supplies a transcript as message text. Test PDF continuation with pypdf available in the isolated interpreter selected by `DOT_BRIDGE_TEST_PYTHON`. The synthetic voice tests exercise timing and transcript boundaries with an injected recognition result. Validate live recognition separately.
+Core 0.15.0 adds text-only continuation to the existing attachment tools. The packaged adapter tests cover document ranges on all eight channels and voice windows on seven. WeCom supplies a transcript as message text. Test PDF continuation with pypdf available in the isolated interpreter selected by `DOT_BRIDGE_TEST_PYTHON`. The synthetic voice tests exercise timing and transcript boundaries with an injected recognition result.
 
-Core 0.15.0 在已有附件工具中增加了文字续读。整合包测试覆盖八个渠道的文档分段和七个渠道的音频分段，企微仍从消息正文读取平台转写。运行 PDF 续读测试时，确保 `DOT_BRIDGE_TEST_PYTHON` 指向的解释器能在隔离模式导入 pypdf。合成语音测试通过模拟识别结果核对切片时间和文本边界，真实语音识别另行验证。
+Core 0.15.0 在已有附件工具中增加了文字续读。整合包测试覆盖八个渠道的文档分段和七个渠道的音频分段，企微仍从消息正文读取平台转写。运行 PDF 续读测试时，确保 `DOT_BRIDGE_TEST_PYTHON` 指向的解释器能在隔离模式导入 pypdf。合成语音测试通过模拟识别结果核对切片时间和文本边界。
+
+Linux and Windows CI passed for core, the eight providers and the distribution. A Linux VPS ran 49 distribution tests with no failures or skips. After the upgrade, five gateways and their subscriptions were active. The existing plugin exposed the new inputs after refresh. A synthetic 32-page PDF reached page 31 after the initial text and page limits. Local Whisper recognized two adjacent five-second windows of synthetic speech. Recognition errors are possible. End-to-end continuation in a real chat is still pending.
+
+core、八个渠道和总包均通过 Linux 与 Windows CI。Linux VPS 上总包测试通过 49 项，失败和跳过均为 0。升级后五个网关和原订阅正常，原插件刷新后可见分段参数。32 页合成 PDF 的续读跨过首段字数限制并到达第 31 页。本地 Whisper 实际识别了合成录音的两个相邻五秒片段，曾出现数字识别偏差。长附件在真实私聊中的连续读取仍待复测。

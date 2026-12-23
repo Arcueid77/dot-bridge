@@ -4,7 +4,7 @@
 
 ## Buttons and choice menus
 
-Ask your original dot to offer a PDF or Markdown choice. Feishu, Telegram and Discord support native buttons or a single-choice menu. Choices last up to ten minutes and bind to the requesting person, conversation and topic. Repeating the same click reuses its first outcome.
+Ask your original dot to offer a PDF or Markdown choice. Feishu, Telegram, Discord and LINE support native choices. Choices last up to ten minutes and bind to the requesting person, conversation and topic. Repeating the same click reuses its first outcome.
 
 A choice becomes one new input for the original dot. Reminder buttons can pause, resume or cancel the reminder and revision they reference. Other channels show numbered choices that you can answer in text.
 
@@ -12,7 +12,7 @@ Telegram installs a command menu only in the paired owner's private chat. For Fe
 
 ## Long answers
 
-Ask for a Markdown file to select file delivery for an individual answer. Telegram, Discord and LINE also offer explicit text chunks. Automatic mode follows the channel preference.
+On channels with file replies, ask for a Markdown file to receive the complete answer as an attachment. Telegram, Discord and LINE offer text chunks. LINE sends multiple text parts within one reply and has no generic file reply.
 
 Chunking preserves paragraphs, code blocks and tables where they fit. Large tables repeat their headers. Progressive replies coalesce frequent small updates before submitting the final answer. On QQ, choose file delivery before starting a stream.
 
@@ -33,6 +33,8 @@ dot uses the same `get_<channel>_attachment` tool. An ordinary call still includ
 - QQ, Lark, Weixin, Telegram, Discord, DingTalk and LINE can read time windows when source audio is available. WeCom delivers its own transcript as message text.
 - `start_ms` and `duration_ms` select a voice segment. The default is 15 seconds and the accepted range is 1–120 seconds. QQ and Weixin decode up to 100 seconds per SILK window. For a long recording, try `start_ms=0` if a full read fails. A silent segment can still include `next`.
 - See [Operations](operations.en.md) for document extraction and local speech recognition. A QQ reference transcript can be read by character. Timed transcription requires local speech recognition. Reading another segment keeps the original message deadline.
+
+For example, request PDF pages 31 and 32 with `page=31` and `page_count=2`. If the text limit is reached on page 31, continuation can begin partway through that page. A long transcript can also resume inside the same time window. Use every field of `next` to avoid skipping text.
 
 ## Reminders
 

@@ -45,15 +45,15 @@ Refresh the existing Tunnel plugin's tools, then ask the same original dot to in
 
 ## Media and long replies
 
-Media reads/replies are bounded to 5 MiB per attachment. Formats and captions vary by provider. Source-attachment replies reuse the original attachment by index. File excerpts explicitly mark truncation while preserving original bytes. PDF and Office extraction uses the protected Linux runtime described below. Raw audio, gateway transcription and optional local Whisper remain separate. Replies use existing audio bytes.
+Media reads/replies are bounded to 5 MiB per attachment. Formats and captions vary by provider. Source-attachment replies reuse the original attachment by index. File excerpts explicitly mark truncation while preserving original bytes. PDF and Office extraction uses the protected Linux runtime described below. Raw audio, gateway transcription and optional local Whisper remain separate. Weixin also reads video. See [chat features](channel-experience.en.md) for document continuation, audio windows and synthesized replies.
 
 | Channel | Native text limit and reply notes |
 | --- | --- |
 | Weixin | 3800 characters; native voice or file/image, no media caption |
-| Discord | 2000 characters; playable audio attachments, captions up to 2000 |
-| Telegram | 4096 characters; JPEG/PNG and supported voice formats, captions up to 1024 |
-| DingTalk | AMR voice up to 60 seconds; no extra media caption |
-| WeCom | Supported image/file/AMR messages; no extra media caption |
+| Discord | 2000 characters, audio attachments and video. Stickers are returned as image attachments. Native voice requires `DISCORD_NATIVE_VOICE=enabled` |
+| Telegram | 4096 characters, images, files, voice, MP4 video and stickers. Captions up to 1024 where supported |
+| DingTalk | AMR up to 60 seconds and 2 MiB, no extra media caption. Synthesized replies use WAV files |
+| WeCom | Images, files and AMR up to 2 MiB for voice, no extra media caption. Synthesized replies use WAV files |
 | LINE | Its own multi-message request limits; optional approved media hosting for image/audio, no generic file reply |
 
 The default long-answer policy sends a complete text file above a native text limit. Supported channels may opt into durable native chunks. One source message has one logical final reply; unknown sends are never automatically repeated.
@@ -81,6 +81,8 @@ Telegram/Discord support `append_<channel>_reply` with genuinely generated full 
 
 `long_text: "chunks"` persists the plan and every acknowledgement. An ambiguous part remains `uncertain`, including across restart. Earlier acknowledged parts are never automatically resent. The default remains `file`.
 
+QQ bots accept explicit mentions in configured groups. DingTalk and WeCom can filter members and triggers in selected groups within the actual delivery scope. Lark uses its own group settings. Weixin and LINE stay in owner DMs.
+
 Telegram and Discord groups require explicit rules. Add a group/channel identifier only to the private policy:
 
 ```json
@@ -105,11 +107,13 @@ Before enabling groups, update the existing original-dot event task to `conversa
 
 PDF/Office extraction uses root-owned Linux Python, `pypdf`, `prlimit`, the packaged worker and `DOT_BRIDGE_AUDIO_GUARD`. Input/output, CPU, memory, archive entries and text/page limits are bounded. The worker reads pipes without extracting archives to the filesystem. Authorization is rechecked after processing. Without the protected runtime, retain the original file and supported plain-text excerpts.
 
-Audio retains shared protected conversion, isolated SILK processing and optional local Whisper. Configure the documented trusted binaries/model and guard; no model API credential is created as a fallback.
+Local Whisper transcribes raw audio where available. WeCom supplies a transcript. Replies can use existing audio or the optional local eSpeak NG synthesizer. See [operations](operations.en.md) for prerequisites and permissions.
 
 ## Maintenance from chat
 
 The bound owner private chat accepts `/help`, `/status`, `/queue`, `/subscription`, and `/cancel [reference]`. References come from `/queue`; omitting one cancels the newest unsent reply in the current conversation. Inflight and uncertain deliveries are preserved.
+
+Use `/tasks` in the owner DM to list tasks and `/result ID` for saved text.
 
 Lark/QQ retain their established interaction policies. Explicit `DOT_BRIDGE_OWNER_MANAGEMENT=1` in standard callback mode keeps owner management connected without an active dot subscription. Ordinary owner messages then receive subscription status instead of being dispatched to a model. The existing subscription connection gate remains the default.
 

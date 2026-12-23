@@ -64,9 +64,9 @@ Select an existing channel to create, edit, pause, resume or cancel reminders an
 
 ## Group rules and running versions
 
-Runtime settings can read/edit selected-channel group rules. Membership supports owner, allowlist and all; automatic triggers support off, keywords and all messages actually delivered, with mentions configured separately. Saving creates a new protected policy version and updates the environment reference. An administrator reviews it, restarts the relevant service and coordinates the original dot's single configured subscription.
+Runtime settings can read/edit selected-channel group rules. Membership supports owner, allowlist and all; automatic triggers support off, keywords and all messages actually delivered, with mentions configured separately. Saving creates a new protected policy version and updates the environment reference. An administrator reviews it, restarts the relevant service and coordinates the original dot's single configured subscription. QQ bots handle mentions delivered in configured groups. Weixin and LINE stay in owner DMs.
 
-Version management shows the manager's installed version, the authenticated `/runtime` source SHA/version of the running service, and whether its tool/event catalog matches the installation. Refresh the original dot's loaded plugin directory separately. CLI `status` exposes the same sanitized `catalogStatus`.
+Version management shows the manager's installed version, the authenticated `/runtime` source SHA/version of the running service, and whether its tool/event catalog matches the installation. Refresh the original dot's loaded plugin directory separately. CLI `status` exposes the same sanitized `catalogStatus`. If the tool count is unchanged after an upgrade, inspect the [attachment inputs](operations.en.md#reading-attachment-segments).
 
 
 ## Message delivery progress

@@ -95,12 +95,12 @@
         "zh": [
           "Linux 和 Windows CI 覆盖安装与测试。Linux CI 构建并启动 Compose 容器，以禁用平台传输的 Telegram 后端验证宿主机可鉴权读取 MCP 目录。LINE 的 M4A 回归使用实际 FFmpeg 编码和本地媒体发布器。",
           "历次维护记录包含 QQ、飞书、微信、Telegram、Discord 的真实消息往返，以及飞书卡片、Telegram 和 Discord 渐进回复和重启后继续回复。此前也在 Linux VPS 上运行过服务和测试。0.10.1 的飞书、Telegram 和 Discord 本人私聊验收见对应版本。",
-          "本次构建的真实账号往返、新增交互和 VPS 切换仍待现场验收。钉钉、企业微信、LINE 尚待真实账号接入验证。macOS 尚未验证，欢迎试用并反馈。"
+          "已在两台 Linux 主机间迁移五个渠道的完整状态，核对了单实例切换、网关和原订阅。该版本的新消息收发、钉钉、企业微信和 LINE 真实账号验证仍待完成。macOS 尚未验证，欢迎试用并反馈。"
         ],
         "en": [
           "Linux and Windows CI cover installation and tests. Linux CI builds and starts the Compose container and authenticates to the MCP catalog from the host with Telegram transport disabled. The LINE M4A regression uses real FFmpeg encoding and the local media publisher.",
           "Earlier maintainer runs cover real messages on QQ, Lark, Weixin, Telegram and Discord, plus Lark cards, progressive Telegram and Discord replies, and replies after restart. Earlier builds ran services and tests on a Linux VPS. The 0.10.1 owner-chat results for Lark, Telegram and Discord remain in that version's record.",
-          "Real-account round trips, new interaction features and VPS cutover for this build await field verification. Real-account onboarding for DingTalk, WeCom and LINE remains pending. macOS remains unverified, and feedback is welcome."
+          "Five channels were moved between Linux hosts with state preserved. The cutover checked for a single consumer, connected gateways and retained subscriptions. Fresh chats on this build and real accounts for DingTalk, WeCom and LINE remain pending. macOS is unverified and feedback is welcome."
         ]
       },
       "channels": {
@@ -173,12 +173,12 @@
         "zh": [
           "本次附件回归使用合成消息和模拟下载。Linux 和 Windows CI 覆盖安装与测试，Linux 另用 Docker Compose 启动禁用平台收发的服务并验证 MCP 目录鉴权。",
           "此前 QQ、飞书、微信、Telegram、Discord 均有真实消息往返记录，另有飞书卡片、Telegram 和 Discord 渐进回复、重启后回复及 Linux VPS 运行记录。",
-          "0.10.3 的真实私聊附件和 VPS 升级尚待现场验证。钉钉、企业微信、LINE 的真实账号接入仍待验证。"
+          "升级 Linux VPS 后，QQ 私聊图片与 PDF 消息各收到一次回复。安装 pypdf 后重发 PDF，实际提取到前 12,000 个字符。Telegram 和 Discord 本次附件修复、钉钉、企业微信和 LINE 仍待真实账号验证。"
         ],
         "en": [
           "The attachment regressions use synthetic messages and mocked downloads. Linux and Windows CI cover installation and tests. Linux also checks authenticated MCP catalog access through Docker Compose with provider transport disabled.",
           "Earlier builds have real message round trips on QQ, Lark, Weixin, Telegram and Discord, plus Lark cards, progressive Telegram and Discord replies, replies after restart and runs on a Linux VPS.",
-          "Live private-chat attachments and a VPS upgrade remain unverified for 0.10.3. Real-account onboarding for DingTalk, WeCom and LINE is pending."
+          "After the Linux VPS upgrade, a QQ image and a PDF each received one reply in private chat. Resending the PDF after installing pypdf yielded the first 12,000 characters. The Telegram and Discord attachment fixes and real accounts for DingTalk, WeCom and LINE still need live checks."
         ]
       },
       "channels": {
@@ -249,12 +249,12 @@
         "zh": [
           "合成文档测试使用 pypdf 和 Office XML。音频切片使用 FFmpeg 和 SILK 编解码，转写返回值使用模拟数据。",
           "此前 QQ、飞书、微信、Telegram 和 Discord 有真实对话记录。0.10.3 在 Linux VPS 有 QQ 私聊图片和 PDF 的收发记录。",
-          "0.11.0 的实际语音识别、真实账号分段续读和 VPS 升级待验证。钉钉、企业微信和 LINE 真实账号仍待验证。"
+          "Linux VPS 升级后，总包 49 项测试通过。五个已有渠道的网关、订阅和附件工具参数已核对。受保护的解析器读到合成 PDF 第 31 页，本地 Whisper 分段识别了合成录音。真实私聊续读和钉钉、企业微信、LINE 的真实账号验收仍待完成。"
         ],
         "en": [
           "Synthetic document checks used pypdf and Office XML. Audio window checks used FFmpeg and SILK codecs with simulated transcription output.",
           "Earlier real conversations covered QQ, Lark, Weixin, Telegram and Discord. Version 0.10.3 also handled a QQ image and PDF in private chat on a Linux VPS.",
-          "Real speech recognition, live continuation and a VPS upgrade for 0.11.0 await verification. Real accounts for DingTalk, WeCom and LINE remain pending."
+          "All 49 distribution tests passed on the upgraded Linux VPS. The five existing gateways, subscriptions and attachment tool schemas were checked. The protected worker reached page 31 of a synthetic PDF and local Whisper transcribed successive windows of synthetic audio. Live chat continuation and real accounts for DingTalk, WeCom and LINE remain pending."
         ]
       },
       "channels": {

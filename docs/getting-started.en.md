@@ -27,7 +27,7 @@ The official client initiates outbound HTTPS. A subscription notifies dot about 
 
 ## 2 Install and prepare directories
 
-Install Node.js `>=24.15` and `<25`, OpenSSL, and the selected source/release package at `/opt/dot-bridge/app`. It should contain `package.json`, `package-lock.json` and `vendor/`. Follow any required outbound proxy policy and retain TLS verification.
+Install Node.js `>=24.15 <25` and OpenSSL. Download the Source code archive for your chosen [GitHub Release](https://github.com/Arcueid77/dot-bridge/releases/latest). Put the extracted project root at `/opt/dot-bridge/app`. Check for `package.json`, `package-lock.json`, `components.lock.json`, `vendor/`, `scripts/` and `test/`. For a pinned Git checkout see [operations](operations.en.md). Keep any required proxy and TLS verification in place.
 
 ```bash
 cd /opt/dot-bridge/app

@@ -4,6 +4,8 @@ Connect Weixin iLink, Feishu/Lark, QQ, DingTalk, WeCom, Telegram, Discord, and L
 
 [简体中文](README.md) · [Getting started](docs/getting-started.en.md) · [Chat experience](docs/channel-experience.en.md) · [Operations](docs/operations.en.md) · [Roadmap to 1.0](docs/im-roadmap.en.md)
 
+These examples use [v0.11.0](https://github.com/Arcueid77/dot-bridge/releases/tag/v0.11.0). You can also unpack the source archive from the [latest release](https://github.com/Arcueid77/dot-bridge/releases/latest) and install from its root. It includes a lockfile and all eight providers. Only selected channels start.
+
 ## Quick start (Telegram example)
 
 Use an account with access to ChatGPT dot and Secure MCP Tunnels, plus an always-on host. Native execution requires Node.js `>=24.15 <25`. [Official Tunnel documentation](https://developers.openai.com/api/docs/guides/secure-mcp-tunnels)
@@ -13,7 +15,7 @@ Use an account with access to ChatGPT dot and Secure MCP Tunnels, plus an always
 Run these commands as the unprivileged user that runs your Tunnel client. Compose uses the host network and that user's UID and GID. The bridge listens on `127.0.0.1` and stores private files in a directory on the host. [Docker host networking](https://docs.docker.com/engine/network/drivers/host/)
 
 ```bash
-git clone https://github.com/Arcueid77/dot-bridge.git
+git clone --branch v0.11.0 --single-branch https://github.com/Arcueid77/dot-bridge.git
 cd dot-bridge
 export DOT_BRIDGE_UID="$(id -u)" DOT_BRIDGE_GID="$(id -g)"
 export DOT_BRIDGE_DATA_DIR="$HOME/.local/share/dot-bridge"
@@ -47,7 +49,7 @@ docker compose restart dotbridge
 ### Native Node.js
 
 ```bash
-git clone https://github.com/Arcueid77/dot-bridge.git
+git clone --branch v0.11.0 --single-branch https://github.com/Arcueid77/dot-bridge.git
 cd dot-bridge
 npm ci --omit=dev --ignore-scripts --no-audit --no-fund
 
@@ -68,7 +70,7 @@ Use the wizard's `routerEndpoint` and `aggregateServiceKeyFile` to configure the
 node bin/dotbridge.js allow-callback --config "$HOME/.dot-bridge/bridge.json" --host callback.example.com
 ```
 
-The pinned component tarballs are in `vendor/`. On Windows, set `DOT_BRIDGE_PYTHON` to an installed Python 3 interpreter. macOS remains unverified, and feedback from macOS users is welcome. [Windows private files](docs/operations.en.md#windows-private-files)
+The pinned component tarballs are in `vendor/`. On Windows use local NTFS and point `DOT_BRIDGE_PYTHON` to Python 3.10 or newer. macOS remains unverified, and feedback from macOS users is welcome. [Windows private files](docs/operations.en.md#windows-private-files)
 
 ## Supported channels
 
@@ -80,13 +82,13 @@ All channels default to the **owner's private conversation**. The table shows wh
 | Official QQ bot | Text, images, audio, files | Text, images, native voice, files | Native typing, native stream, numbered choices, groups |
 | Weixin iLink | Text, images, audio, files, video | Text, images, native voice, files | Official typing, numbered choices |
 | Telegram | Text, images, audio, files, video, stickers | Text, images, voice, files, MP4 video, stickers | Reaction/typing, live edit, buttons, groups/topics |
-| Discord | Text, images, audio, files, video, stickers | Text, images, optional native voice, files, video, stickers | Reaction/typing, live edit, buttons/selects, groups/topics |
-| DingTalk | Text, images, audio, files | Text, images, AMR voice, files | Groups |
-| WeCom smart bot | Text, images, files (platform transcript for voice) | Text, images, AMR voice, files | Groups |
-| LINE | Text, images, audio, files | Text (images/audio with media publisher) | Chunked long text |
+| Discord | Text, images, audio, files, video, stickers | Text, images, optional native voice, files, video, stickers as images | Reaction/typing, live edit, buttons/selects, groups/topics |
+| DingTalk | Text, images, audio, files | Text, images, AMR voice, files | Groups, reactions, optional AI cards |
+| WeCom smart bot | Text, images, files (platform transcript for voice) | Text, images, AMR voice, files | Groups, native reply stream |
+| LINE | Text, images, audio, files | Text (images/audio with media publisher) | Chunked text, loading animation, quick replies |
 
-- **Media & long replies**: Received attachments can be sent back by index; long answers default to a complete file attachment (or durable native chunks where supported). Local Whisper transcription and `espeak-ng` speech synthesis are detailed in [channel limits](docs/new-channels.en.md).
-- **Owner DM commands**: `/status`, `/queue`, `/subscription`, and `/cancel [reference]`. Proactive scheduled messages are disabled by default; see [scheduled messages](docs/scheduled-messages.en.md).
+- **Attachments and long answers** support PDF pages, Office XML parts and timed audio reads. WeCom uses the platform transcript. See [chat features](docs/channel-experience.en.md) for long replies, media and local speech.
+- **Owner chat commands** include `/status`, `/queue`, `/subscription` and `/cancel [reference]` for bridge operations. Use `/tasks` and `/result ID` for saved results. [Scheduled messages](docs/scheduled-messages.en.md) require outbound opt-in.
 
 ## Common operations
 
@@ -119,5 +121,5 @@ flowchart LR
 | [Operations](docs/operations.en.md) | Private permissions, Windows ACLs, migration, systemd, rollback |
 | [Management](docs/management.en.md) | Local dashboard, group policy editor, release verification |
 | [Channel setup & limits](docs/new-channels.en.md) | Provider protocols, media bounds, speech, and group rules |
-| [Chat experience](docs/channel-experience.en.md) | Choices, long replies, albums, and reminders |
+| [Chat experience](docs/channel-experience.en.md) | Choices, albums, long replies, attachment ranges, voice, tasks and reminders |
 | [Development](docs/development.md) | Pinned component lock ([components.lock.json](components.lock.json)), packaging, acceptance |

@@ -1,7 +1,7 @@
 # Owner messages and saved reminders
 
 The original dot can send or schedule literal text to an already paired owner
-private chat. Once, daily and weekly reminders persist in the bridge's original
+private chat. One-time, daily, weekly, weekday and interval reminders persist in the bridge's original
 encrypted database and survive restarts. Generated content needs an actual task
 saved on the original dot, which later calls the target channel's send tool.
 
@@ -40,7 +40,16 @@ connection remains `uncertain`. Neither outcome is automatically retried.
 For a supported channel, use `check_<channel>_outbound`,
 `send_<channel>_message`, `schedule_<channel>_message`,
 `list_<channel>_scheduled_messages`, `get_<channel>_outbound`,
-`update_<channel>_scheduled_message`, and `cancel_<channel>_scheduled_message`.
+`update_<channel>_scheduled_message`, `pause_<channel>_scheduled_message`,
+`resume_<channel>_scheduled_message`, `get_<channel>_reminder_history`,
+`retry_<channel>_outbound` and
+`cancel_<channel>_scheduled_message`.
+
+For a one-time reminder, set `send_at` to a future timestamp such as
+`<YYYY-MM-DD>T09:00:00+08:00`, choosing a future date within one year. Use
+`timezone=Asia/Shanghai` for this example, `conversation=owner`, `repeat=once`,
+`until=null`, the reminder text and a unique `idempotency_key`.
+Recurring options are `daily`, `weekly`, `weekdays` and `interval`.
 
 Each message is at most 2000 characters. Saved reminders require an explicit UTC
 offset and IANA timezone. Recurring reminders require an end time within one year.
@@ -53,8 +62,11 @@ skipped after downtime, avoiding a burst of stale sends.
 recipient reading. QQ and Weixin explicit business/permission/quota rejection becomes `rejected` with
 `provider_permission_denied`, `provider_quota_exhausted`, or `provider_rejected`.
 Recurring work pauses. Timeouts, malformed/lost ACKs and 5xx remain `uncertain`.
-Neither state retries automatically; inspect the saved ID and actual platform/chat
-before further action. Cancellation preserves the last rejection/uncertainty.
+Check the saved ID and original conversation before taking further action.
+Only an explicitly rejected one-time send can be retried. Obtain owner
+confirmation and pass the original `outbound_id`, current `expected_revision`
+and `confirm=true` to `retry_<channel>_outbound`. Never retry an uncertain
+outcome. Cancellation preserves the last rejection or uncertainty.
 
 Turning outbound off holds future work and preserves passive replies. Keep the
 original database/storage key, inspect saved work before upgrade or rollback, and
@@ -64,6 +76,6 @@ their original limits. This does not physically erase SQLite pages, WAL or backu
 
 ## Pause, intervals and management
 
-Schedules also support `weekdays` and `interval`. Set `interval_minutes` for interval schedules, from 5 to 525600, and keep an explicit end date. `paused=true` creates a draft without starting it. The `pause_<channel>_scheduled_message` and `resume_<channel>_scheduled_message` tools use the current revision. `get_<channel>_reminder_history` returns the last twenty attempt timestamps and sanitized outcomes. Lists accept `offset` and `include_finished` and return `next_offset`.
+The first occurrence of a `weekdays` reminder must be Monday through Friday. Set `interval_minutes` for interval schedules, from 5 to 525600, and keep an explicit end date. `paused=true` creates a draft without starting it. The `pause_<channel>_scheduled_message` and `resume_<channel>_scheduled_message` tools use the current revision. `get_<channel>_reminder_history` returns the last twenty attempt timestamps and sanitized outcomes. Lists accept `offset` and `include_finished` and return `next_offset`.
 
 The [reminders view](channel-experience.en.md#reminders) offers these operations in the local management page.
