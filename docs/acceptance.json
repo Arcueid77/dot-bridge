@@ -307,6 +307,82 @@
           "fixture"
         ]
       }
+    },
+    "0.12.0": {
+      "changes": {
+        "zh": [
+          "飞书、Telegram、Discord 和 QQ 新增 `send_<渠道>_choices` 主动决策消息工具。需要本人授权并开启 `DOT_BRIDGE_OUTBOUND=owner-text`，仅限已配对的本人私聊。飞书发送 CardKit 互动卡片，Telegram 发送 inline keyboard，Discord 发送按钮或下拉菜单，QQ 发送编号文本并支持私聊回复纯数字 `1`～`10` 精确匹配。",
+          "主动选项复用 `out_<sha256>` 幂等键和加密数据库，有效期从实际送达回执绑定时刻起算（默认 1 小时，60～86400 秒）。显式拒发、取消或超过 5 分钟发送宽限期会吊销令牌；结果不明保持 `uncertain` 且不自动重发，禁止通过 `retry_` 重试主动选项消息。",
+          "选项可绑定桥状态指令或指定提醒版本的暂停、恢复、取消动作；点击或数字匹配后产生一条新的本人私聊输入或执行对应提醒控制。升级后请刷新原 Tunnel 插件目录以加载新增工具。"
+        ],
+        "en": [
+          "Added `send_<channel>_choices` for proactive owner decision prompts on Lark, Telegram, Discord and QQ. Requires explicit owner authorization and `DOT_BRIDGE_OUTBOUND=owner-text`, restricted to the paired owner private chat. Lark sends CardKit interactive cards, Telegram sends inline keyboards, Discord sends buttons or select menus, and QQ sends numbered text with deterministic bare-integer (`1`-`10`) reply matching.",
+          "Proactive choices reuse `out_<sha256>` idempotency keys and encrypted SQLite state. Their TTL starts when the delivery receipt is bound (default 1 hour, 60-86400 seconds). Explicit rejections, cancellations or sends missed past the 5-minute grace window revoke tokens. Uncertain outcomes stay `uncertain` without auto-retry and cannot be retried via `retry_`.",
+          "Choices may bind bridge status commands or revision-bound reminder pause/resume/cancel actions. A verified click or QQ numbered reply produces one new owner input or runs the bound reminder control. Refresh the existing Tunnel plugin catalog after upgrading to expose the new tools."
+        ]
+      },
+      "observations": {
+        "zh": [
+          "core 0.16.0 通过 30 项 provenance、主动选项与出站回归，覆盖幂等、送达回执绑定、过期刷新、拒发与取消吊销、uncertain 保持、以及 QQ 数字精确匹配。",
+          "八个渠道仓库均通过 `npm run check`；Telegram、Discord、钉钉、企微、微信、LINE 全量测试及飞书、QQ 的协议与核心路由测试通过。Telegram、Discord 主动组件及飞书 `sendCard` 已通过模拟请求验证。",
+          "总包 0.12.0 通过 48 项测试（1 项 Linux systemd 跳过），覆盖八个实际打包适配器的离线联动。真实账号上的主动按钮发送与点击尚待上线后验收。"
+        ],
+        "en": [
+          "Core 0.16.0 passed 30 provenance, proactive-choice and outbound tests covering idempotency, delivery-receipt binding, TTL refresh, token revocation on rejection or cancel, preserved uncertain outcomes, and deterministic QQ numbered matching.",
+          "All eight provider repositories passed `npm run check`. Full suites passed on Telegram, Discord, DingTalk, WeCom, Weixin and LINE; updated protocol and routing suites passed on Lark and QQ. Telegram inline keyboards, Discord components and Lark `sendCard` passed mocked request smoke tests.",
+          "Distribution 0.12.0 passed 48 tests (1 Linux-only systemd skip), including all eight packaged adapters. Live-account proactive choice delivery and clicks remain pending post-deployment verification."
+        ]
+      },
+      "channels": {
+        "lark": [
+          "fixture",
+          "fixture",
+          "fixture",
+          "fixture"
+        ],
+        "qq": [
+          "fixture",
+          "fixture",
+          "fixture",
+          "fixture"
+        ],
+        "weixin": [
+          "fixture",
+          "fixture",
+          "fixture",
+          "fixture"
+        ],
+        "telegram": [
+          "fixture",
+          "fixture",
+          "fixture",
+          "fixture"
+        ],
+        "discord": [
+          "fixture",
+          "fixture",
+          "fixture",
+          "fixture"
+        ],
+        "dingtalk": [
+          "fixture",
+          "pending",
+          "fixture",
+          "fixture"
+        ],
+        "wecom": [
+          "fixture",
+          "pending",
+          "fixture",
+          "fixture"
+        ],
+        "line": [
+          "fixture",
+          "fixture",
+          "fixture",
+          "fixture"
+        ]
+      }
     }
   }
 }
